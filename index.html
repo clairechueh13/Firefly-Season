@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>拯救龍崗步道</title>
+  <title>拯救龍崗步道 | Save Longgang Trail</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,11 +138,17 @@
     .stage-arena {
       position: relative;
       width: 100%;
-      min-height: 330px;
+      min-height: 420px;
       border-radius: 1.5rem;
       overflow: hidden;
       border: 1px solid rgba(167, 243, 208, 0.25);
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (min-width: 640px) {
+      .stage-arena {
+        min-height: 480px;
+      }
     }
 
     .screen { display: none; opacity: 0; transition: opacity 0.35s ease; }
@@ -186,16 +192,16 @@
 <body class="relative">
   <div class="ambient-layer" id="ambientFireflies"></div>
 
-  <div class="relative z-10 max-w-4xl mx-auto px-4 py-4 sm:py-6 flex flex-col min-h-screen">
+  <div class="relative z-10 max-w-5xl mx-auto px-4 py-4 sm:py-6 flex flex-col min-h-screen">
     <header class="flex items-center justify-between gap-3 mb-4 glass-card rounded-2xl px-4 py-2.5">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-xl shadow-inner">
           🧚
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-black tracking-wide text-amber-200 leading-tight">拯救龍崗步道</h1>
+          <h1 id="headerTitle" class="text-sm sm:text-base font-black tracking-wide text-amber-200 leading-tight">拯救龍崗步道 Save Longgang Trail</h1>
           <div class="flex items-center gap-2 text-xs text-emerald-200/90">
-            <span>進度</span>
+            <span id="progressLabel">進度 Progress</span>
             <div class="w-20 sm:w-28 h-2 bg-slate-900/70 rounded-full overflow-hidden border border-emerald-400/20">
               <div id="progressBar" class="h-full bg-gradient-to-r from-amber-300 via-yellow-400 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
             </div>
@@ -204,10 +210,17 @@
         </div>
       </div>
 
-      <button id="btnSound" onclick="toggleSound()" class="px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-amber-300/30 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1 transition cursor-pointer" title="音效開關">
-        <span id="soundIcon">🔊</span>
-        <span id="soundLabel" class="hidden sm:inline">音效開</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="btnLang" onclick="toggleLang()" class="px-3 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-400/35 text-emerald-100 text-xs sm:text-sm font-bold flex items-center gap-1 transition cursor-pointer" title="切換中英文 / Switch Language">
+          <span>🌐</span>
+          <span id="langLabel">EN</span>
+        </button>
+
+        <button id="btnSound" onclick="toggleSound()" class="px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-amber-300/30 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1 transition cursor-pointer" title="音效開關 / Sound Toggle">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel" class="hidden sm:inline">音效開 On</span>
+        </button>
+      </div>
     </header>
 
     <main id="screenTitle" class="screen active flex-1">
@@ -251,27 +264,30 @@
         <div class="inline-block px-3 py-1 rounded-full bg-amber-300/15 border border-amber-300/35 text-amber-200 text-xs font-bold tracking-wider mb-3">
           2027 螢火蟲季 Firefly Season
         </div>
-        <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-yellow-200 to-emerald-300 mb-4">
+        <h2 id="titleHeading" class="text-3xl sm:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-yellow-200 to-emerald-300 mb-4">
           拯救龍崗步道
         </h2>
-        <p class="max-w-xl mx-auto text-sm sm:text-base text-emerald-100/90 leading-relaxed mb-7">
-          歡迎來到龍崗步道。
-          這裡的動植物們有一些困擾，正在等著我們幫忙！<br>
-          一起化身小精靈，守護牠們的家園吧！
+        <p id="titleDesc" class="max-w-xl mx-auto text-sm sm:text-base text-emerald-100/90 leading-relaxed mb-7">
+          歡迎來到龍崗步道。這裡的動植物們有一些困擾，正在等著我們幫忙！一起化身小精靈，守護牠們的家園吧！
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-7 text-xs sm:text-sm text-emerald-200/90">
-          <span class="px-3 py-1.5 rounded-full bg-slate-900/50 border border-emerald-400/20">✨ 螢火蟲</span>
-          <span class="px-3 py-1.5 rounded-full bg-slate-900/50 border border-emerald-400/20">🦎 爬蟲類</span>
-          <span class="px-3 py-1.5 rounded-full bg-slate-900/50 border border-emerald-400/20">🐸 青蛙</span>
-          <span class="px-3 py-1.5 rounded-full bg-slate-900/50 border border-emerald-400/20">🌿 植物</span>
-          <span class="px-3 py-1.5 rounded-full bg-slate-900/50 border border-emerald-400/20">🐌 蝸牛</span>
+          <span class="px-3 py-1.5 rounded-full bg-slate-900/50 border border-emerald-400/20">✨ 螢火蟲 Fireflies</span>
+          <span class="px-3 py-1.5 rounded-full bg-slate-900/50 border border-emerald-400/20">🦎 爬蟲類 Reptiles</span>
+          <span class="px-3 py-1.5 rounded-full bg-slate-900/50 border border-emerald-400/20">🐸 青蛙 Frogs</span>
+          <span class="px-3 py-1.5 rounded-full bg-slate-900/50 border border-emerald-400/20">🌿 植物 Plants</span>
+          <span class="px-3 py-1.5 rounded-full bg-slate-900/50 border border-emerald-400/20">🐌 蝸牛 Snails</span>
         </div>
 
-        <button onclick="startAdventure()" class="btn-magic px-8 py-3.5 rounded-2xl text-lg tracking-wide cursor-pointer inline-flex items-center gap-2">
-          <span>開始</span>
-          <span>➜</span>
-        </button>
+        <div class="flex flex-col items-center mt-5 pb-2">
+          <p id="langHint" class="text-xs sm:text-sm text-amber-200/90 mb-4">
+            右上角可選擇中英文 · Switch language at the top right
+          </p>
+          <button onclick="startAdventure()" class="btn-magic px-8 py-3.5 rounded-2xl text-lg tracking-wide cursor-pointer inline-flex items-center gap-2">
+            <span id="btnStartLabel">開始</span>
+            <span>➜</span>
+          </button>
+        </div>
       </div>
     </main>
 
@@ -279,15 +295,15 @@
       <div class="glass-card rounded-3xl p-4 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-xl sm:text-2xl font-black text-amber-200 flex items-center gap-2">
+            <h2 id="mapHeading" class="text-xl sm:text-2xl font-black text-amber-200 flex items-center gap-2">
               <span>🗺️</span> 地圖
             </h2>
-            <p class="text-xs sm:text-sm text-emerald-200/85">點擊地圖上的關卡，完成小遊戲與問答即可獲得徽章！</p>
+            <p id="mapSub" class="text-xs sm:text-sm text-emerald-200/85">點擊地圖上的關卡，完成小遊戲與問答即可獲得徽章！</p>
           </div>
           <div id="mapBadgeRow" class="flex items-center gap-1.5 bg-slate-900/50 px-3 py-1.5 rounded-full border border-emerald-400/20"></div>
         </div>
 
-        <div class="relative w-full h-[460px] sm:h-[420px] rounded-2xl overflow-hidden border border-emerald-400/25 bg-gradient-to-b from-[#081d18] via-[#0e2d25] to-[#0a222c]">
+        <div class="relative w-full h-[460px] sm:h-[440px] rounded-2xl overflow-hidden border border-emerald-400/25 bg-gradient-to-b from-[#081d18] via-[#0e2d25] to-[#0a222c]">
           <svg viewBox="0 0 800 420" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
             <path d="M-20 350 Q160 320 310 365 T620 340 T820 360 L820 430 L-20 430 Z" fill="#0e4a5f" opacity="0.55" />
             <path d="M-20 368 Q180 342 320 380 T650 355 T820 375 L820 430 L-20 430 Z" fill="#0c627a" opacity="0.4" />
@@ -321,19 +337,22 @@
       <div class="glass-card rounded-3xl p-4 sm:p-6">
         <div class="flex items-center justify-between gap-3 mb-3">
           <button onclick="backToMap()" class="px-3 py-1.5 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-emerald-400/25 text-emerald-100 text-xs sm:text-sm font-bold flex items-center gap-1 cursor-pointer">
-            <span>←</span> 返回地圖
+            <span>←</span> <span id="btnBackMapLevel">返回地圖</span>
           </button>
-          <div id="levelStatusPill" class="px-3 py-1 rounded-full bg-amber-300/15 border border-amber-300/35 text-amber-200 text-xs font-bold">
-            互動小遊戲
-          </div>
         </div>
 
         <div class="mb-4">
-          <h2 id="levelTitle" class="text-xl sm:text-2xl font-black text-amber-200 flex items-center gap-2"></h2>
+          <h2 id="levelTitle" class="text-xl sm:text-2xl font-black text-amber-200 flex flex-wrap items-center gap-2"></h2>
           <p id="levelDesc" class="text-xs sm:text-sm text-emerald-100/90 mt-1"></p>
         </div>
 
         <div id="levelArena" class="stage-arena"></div>
+
+        <div id="nextQuizBar" class="hidden mt-4 flex justify-end">
+          <button id="btnNextQuiz" class="btn-magic px-7 py-3 rounded-2xl text-sm sm:text-base cursor-pointer shadow-xl">
+            下一步 →
+          </button>
+        </div>
       </div>
     </section>
 
@@ -341,11 +360,8 @@
       <div class="glass-card rounded-3xl p-5 sm:p-8">
         <div class="flex items-center justify-between gap-3 mb-4">
           <button onclick="backToMap()" class="px-3 py-1.5 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-emerald-400/25 text-emerald-100 text-xs sm:text-sm font-bold flex items-center gap-1 cursor-pointer">
-            <span>←</span> 返回地圖
+            <span>←</span> <span id="btnBackMapQuiz">返回地圖</span>
           </button>
-          <div class="px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/50 text-emerald-200 text-xs font-bold">
-            小遊戲通關・基本介紹問答
-          </div>
         </div>
 
         <div id="quizHeader" class="flex items-center gap-2.5 mb-3"></div>
@@ -372,57 +388,58 @@
 
         <div class="relative z-10">
           <div class="text-5xl sm:text-6xl mb-3 float-slow">🏆</div>
-          <div class="inline-block px-4 py-1 rounded-full bg-amber-300/20 border border-amber-300/50 text-amber-200 text-xs font-bold tracking-widest mb-3">
+          <div id="endingCertTag" class="inline-block px-4 py-1 rounded-full bg-amber-300/20 border border-amber-300/50 text-amber-200 text-xs font-bold tracking-widest mb-3">
             龍崗步道守護者榮譽證書
           </div>
-          <h2 class="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-emerald-300 mb-3">
+          <h2 id="endingTitle" class="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-emerald-300 mb-3">
             龍崗步道的動植物們活過來了！
           </h2>
-          <p class="max-w-xl mx-auto text-sm sm:text-base text-emerald-100/95 leading-relaxed mb-6">
+          <p id="endingDesc" class="max-w-xl mx-auto text-sm sm:text-base text-emerald-100/95 leading-relaxed mb-6">
             謝謝你的努力！今晚的龍崗步道恢復了溫柔的微光，溪水清澈、蛙鳴起伏、爬蟲安心通行，螢火蟲也在空中自在飛舞。
           </p>
 
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 max-w-2xl mx-auto mb-8">
             <div class="rounded-2xl bg-emerald-950/75 border border-amber-300/40 p-3">
               <div class="text-3xl mb-1">✨</div>
-              <div class="text-xs font-bold text-amber-200">微光守護</div>
-              <div class="text-[11px] text-emerald-200/80">螢火蟲</div>
+              <div class="text-xs font-bold text-amber-200">微光守護 Glow</div>
+              <div class="text-[11px] text-emerald-200/80">螢火蟲 Fireflies</div>
             </div>
             <div class="rounded-2xl bg-emerald-950/75 border border-amber-300/40 p-3">
               <div class="text-3xl mb-1">🦎</div>
-              <div class="text-xs font-bold text-amber-200">安全通道</div>
-              <div class="text-[11px] text-emerald-200/80">爬蟲類</div>
+              <div class="text-xs font-bold text-amber-200">安全通道 Passage</div>
+              <div class="text-[11px] text-emerald-200/80">爬蟲類 Reptiles</div>
             </div>
             <div class="rounded-2xl bg-emerald-950/75 border border-amber-300/40 p-3">
               <div class="text-3xl mb-1">🐸</div>
-              <div class="text-xs font-bold text-amber-200">寧靜合唱</div>
-              <div class="text-[11px] text-emerald-200/80">青蛙</div>
+              <div class="text-xs font-bold text-amber-200">寧靜合唱 Chorus</div>
+              <div class="text-[11px] text-emerald-200/80">青蛙 Frogs</div>
             </div>
             <div class="rounded-2xl bg-emerald-950/75 border border-amber-300/40 p-3">
               <div class="text-3xl mb-1">🌿</div>
-              <div class="text-xs font-bold text-amber-200">淨水生機</div>
-              <div class="text-[11px] text-emerald-200/80">植物</div>
+              <div class="text-xs font-bold text-amber-200">淨水生機 Clean Water</div>
+              <div class="text-[11px] text-emerald-200/80">植物 Plants</div>
             </div>
             <div class="rounded-2xl bg-emerald-950/75 border border-amber-300/40 p-3 col-span-2 sm:col-span-1">
               <div class="text-3xl mb-1">🐌</div>
-              <div class="text-xs font-bold text-amber-200">無毒森林</div>
-              <div class="text-[11px] text-emerald-200/80">蝸牛</div>
+              <div class="text-xs font-bold text-amber-200">無毒森林 Toxin-Free</div>
+              <div class="text-[11px] text-emerald-200/80">蝸牛 Snails</div>
             </div>
           </div>
 
-          <button onclick="resetGame()" class="btn-magic px-7 py-3 rounded-2xl text-sm sm:text-base cursor-pointer">
+          <button id="btnReplay" onclick="resetGame()" class="btn-magic px-7 py-3 rounded-2xl text-sm sm:text-base cursor-pointer">
             🔄 再玩一次
           </button>
         </div>
       </div>
     </section>
 
-    <footer class="mt-4 text-center text-[11px] text-emerald-200/50">
+    <footer id="footerText" class="mt-4 text-center text-[11px] text-emerald-200/50">
       拯救龍崗步道｜闖關互動小遊戲
     </footer>
   </div>
 
   <script>
+    let lang = 'zh';
     let soundEnabled = true;
     let audioCtx = null;
 
@@ -437,9 +454,25 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-      document.getElementById('soundLabel').textContent = soundEnabled ? '音效開' : '音效關';
+      updateHeaderTexts();
       if (soundEnabled) playTone(523.25, 0.08, 'sine');
+    }
+
+    function toggleLang() {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+      updateStaticTexts();
+      renderMap();
+
+      const activeScreen = document.querySelector('.screen.active');
+      if (activeScreen && state.currentLevelId) {
+        if (activeScreen.id === 'screenLevel') {
+          openLevel(state.currentLevelId);
+        } else if (activeScreen.id === 'screenQuiz') {
+          renderQuiz(state.currentLevelId);
+        }
+      }
+      playTone(659.25, 0.08, 'triangle');
     }
 
     function playTone(freq, duration = 0.14, type = 'sine', volume = 0.12) {
@@ -495,100 +528,205 @@
       return copy;
     }
 
+    const UI_TEXT = {
+      zh: {
+        headerTitle: '拯救龍崗步道',
+        progressLabel: '進度',
+        langToggle: 'EN',
+        soundOn: '音效開',
+        soundOff: '音效關',
+        titleHeading: '拯救龍崗步道',
+        titleDesc: '歡迎來到龍崗步道。這裡的動植物們有一些困擾，正在等著我們幫忙！一起化身小精靈，守護牠們的家園吧！',
+        langHint: '右上角可選擇中英文 · Switch language at the top right',
+        btnStart: '開始',
+        mapHeading: '地圖',
+        mapSub: '點擊地圖上的關卡，完成小遊戲與問答即可獲得徽章！',
+        btnGoEnding: '🎉 完成任務！',
+        backMap: '返回地圖',
+        nextToQuiz: '下一步 →',
+        quizRetry: '再試一次',
+        quizDone: '領取徽章並返回地圖 →',
+        quizCorrectPrefix: '答對了！',
+        quizWrong: '這題不太對喔，再想一想！',
+        endingCertTag: '龍崗步道守護者榮譽證書',
+        endingTitle: '龍崗步道的動植物們活過來了！',
+        endingDesc: '謝謝你的努力！今晚的龍崗步道恢復了溫柔的微光，溪水清澈、蛙鳴起伏、爬蟲安心通行，螢火蟲也在空中自在飛舞。',
+        btnReplay: '🔄 再玩一次',
+        footer: '拯救龍崗步道｜闖關互動小遊戲',
+        savedLabel: '已拯救',
+        pendingLabel: '待拯救',
+        stageSuffix: '關卡',
+        quizHeaderSuffix: '・基本介紹問答',
+        mapTipDone: '哇！動植物們都得救了！點擊右邊按鈕，一起喚醒龍崗步道！',
+        mapTipProgress: (n) => `已完成 <strong class="text-amber-300">${n}/5</strong> 個關卡。點擊任一關卡，幫助龍崗步道好朋友！`
+      },
+      en: {
+        headerTitle: 'Save Longgang Trail',
+        progressLabel: 'Progress',
+        langToggle: '中文',
+        soundOn: 'Sound On',
+        soundOff: 'Sound Off',
+        titleHeading: 'Save Longgang Trail',
+        titleDesc: 'Welcome to Longgang Trail! Local wildlife needs your help—become a forest fairy and protect their home.',
+        langHint: 'Switch language at the top right · 右上角可選擇中英文',
+        btnStart: 'Start',
+        mapHeading: 'Trail Map',
+        mapSub: 'Tap any stage on the map to finish the mini-game and quiz for a badge!',
+        btnGoEnding: '🎉 Complete!',
+        backMap: 'Back to Map',
+        nextToQuiz: 'Next →',
+        quizRetry: 'Try Again',
+        quizDone: 'Claim Badge & Return →',
+        quizCorrectPrefix: 'Correct! ',
+        quizWrong: 'Not quite—try thinking about it again!',
+        endingCertTag: 'Longgang Trail Guardian Certificate',
+        endingTitle: 'Longgang Trail Wildlife Is Alive Again!',
+        endingDesc: 'Thank you for your help! Tonight the trail glows softly again—clear streams, lively frogs, safe reptile crossings, and dancing fireflies.',
+        btnReplay: '🔄 Play Again',
+        footer: 'Save Longgang Trail | Interactive Mini-Games',
+        savedLabel: 'Saved',
+        pendingLabel: 'Pending',
+        stageSuffix: 'Stage',
+        quizHeaderSuffix: ' · Intro Quiz',
+        mapTipDone: 'Awesome! All wildlife is saved—tap the button to awaken Longgang Trail!',
+        mapTipProgress: (n) => `Completed <strong class="text-amber-300">${n}/5</strong> stages. Tap any stage to help our trail friends!`
+      }
+    };
+
     const LEVELS = [
       {
         id: 'firefly',
-        name: '螢火蟲',
-        issue: '光害',
+        name: { zh: '螢火蟲', en: 'Fireflies' },
+        issue: { zh: '光害', en: 'Light Pollution' },
         emoji: '✨',
         x: '11%',
         y: '74%',
-        shortTip: '調整路燈為友善光源，並替手電筒、閃光燈包覆紅色玻璃紙！',
+        shortTip: {
+          zh: '調整路燈為友善光源，並替手電筒、閃光燈包覆紅色玻璃紙！',
+          en: 'Switch the streetlamp to a firefly-friendly light and cover the flashlight & flash with red cellophane!'
+        },
         quiz: {
-          question: '螢火蟲屬於完全變態昆蟲，牠的一生會經歷哪四個階段？',
-          options: [
-            '卵 → 幼蟲 → 蛹 → 成蟲',
-            '卵 → 若蟲 → 成蟲 → 孢子',
-            '幼蟲 → 蝌蚪 → 蛹 → 成蟲'
-          ],
+          question: {
+            zh: '螢火蟲屬於完全變態昆蟲，牠的一生會經歷哪四個階段？',
+            en: 'Fireflies are holometabolous insects. Which four stages do they go through?'
+          },
+          options: {
+            zh: ['卵 → 幼蟲 → 蛹 → 成蟲', '卵 → 若蟲 → 成蟲 → 孢子', '幼蟲 → 蝌蚪 → 蛹 → 成蟲'],
+            en: ['Egg → Larva → Pupa → Adult', 'Egg → Nymph → Adult → Spore', 'Larva → Tadpole → Pupa → Adult']
+          },
           answer: 0,
-          explain: '螢火蟲的生活史為卵、幼蟲、蛹與成蟲四個階段，屬於完全變態發育。'
+          explain: {
+            zh: '螢火蟲的生活史為卵、幼蟲、蛹與成蟲四個階段，屬於完全變態發育。',
+            en: 'Fireflies develop through egg, larva, pupa, and adult stages—complete metamorphosis.'
+          }
         }
       },
       {
         id: 'reptile',
-        name: '爬蟲類',
-        issue: '路殺',
+        name: { zh: '爬蟲類', en: 'Reptiles' },
+        issue: { zh: '路殺', en: 'Roadkill' },
         emoji: '🦎',
         x: '31%',
         y: '33%',
-        shortTip: '每按 1 次前進 1 小格，往前 3 步才能過馬路；護送蜥蜴與蛇各 1 次！',
+        shortTip: {
+          zh: '每按 1 次前進 1 小格，往前 3 步才能安全過馬路；護送蜥蜴與蛇各 1 次！',
+          en: 'Each tap moves 1 step—take 3 steps to cross safely. Escort both the lizard and snake once!'
+        },
         quiz: {
-          question: '下列哪一項是爬蟲類常見的基本特徵？',
-          options: [
-            '體表多覆蓋角質鱗片或甲殼，且為變溫動物',
-            '幼體靠鰓呼吸、長大後一定會飛',
-            '全身長滿羽毛，能用聲納捕獵'
-          ],
+          question: {
+            zh: '下列哪一項是爬蟲類常見的基本特徵？',
+            en: 'Which of the following is a common basic trait of reptiles?'
+          },
+          options: {
+            zh: ['體表多覆蓋角質鱗片或甲殼，且為變溫動物', '幼體靠鰓呼吸、長大後一定會飛', '全身長滿羽毛，能用聲納捕獵'],
+            en: ['Covered mostly in scales or shells, and ectothermic', 'Aquatic gill-breathing larvae that always fly as adults', 'Feathered bodies that hunt with sonar']
+          },
           answer: 0,
-          explain: '爬蟲類通常具有角質鱗片或甲殼保護身體，體溫會隨環境變化。'
+          explain: {
+            zh: '爬蟲類通常具有角質鱗片或甲殼保護身體，體溫會隨環境變化。',
+            en: 'Reptiles usually have keratin scales or shells and regulate body temperature with their surroundings.'
+          }
         }
       },
       {
         id: 'frog',
-        name: '青蛙',
-        issue: '聲音汙染',
+        name: { zh: '青蛙', en: 'Frogs' },
+        issue: { zh: '聲音汙染', en: 'Noise Pollution' },
         emoji: '🐸',
         x: '51%',
         y: '66%',
-        shortTip: '先將 4 個噪音源（含講話聲）靜音，再點擊 3 顆蛙聲鍵合唱！',
+        shortTip: {
+          zh: '先將 4 個噪音源（含講話聲）靜音，再點擊 3 顆蛙聲鍵合唱！',
+          en: 'Mute all 4 noise sources (including talking) first, then tap the 3 frog chorus keys!'
+        },
         quiz: {
-          question: '關於青蛙的基本介紹，下列哪一項正確？',
-          options: [
-            '屬於兩棲類，幼體多在水中生活，成體可用肺與皮膚呼吸',
-            '屬於昆蟲類，有六隻腳與複眼',
-            '一生都住在樹洞裡，完全不需要水'
-          ],
+          question: {
+            zh: '關於青蛙的基本介紹，下列哪一項正確？',
+            en: 'Which statement about frogs is accurate?'
+          },
+          options: {
+            zh: ['屬於兩棲類，幼體多在水中生活，成體可用肺與皮膚呼吸', '屬於昆蟲類，有六隻腳與複眼', '一生都住在樹洞裡，完全不需要水'],
+            en: ['Amphibians with aquatic larvae; adults breathe via lungs & skin', 'Insects with six legs and compound eyes', 'Live strictly in tree hollows with no need for water']
+          },
           answer: 0,
-          explain: '青蛙是兩棲類動物，從蝌蚪發育為成蛙後，可在水陸兩棲環境活動。'
+          explain: {
+            zh: '青蛙是兩棲類動物，從蝌蚪發育為成蛙後，可在水陸兩棲環境活動。',
+            en: 'Frogs are amphibians that metamorphose from tadpoles and live across aquatic and terrestrial habitats.'
+          }
         }
       },
       {
         id: 'plant',
-        name: '植物',
-        issue: '水污染',
+        name: { zh: '植物', en: 'Plants' },
+        issue: { zh: '水污染', en: 'Water Pollution' },
         emoji: '🌿',
         x: '70%',
         y: '34%',
-        shortTip: '點擊清除溪水中的 5 個垃圾與油污，讓植物們活過來！',
+        shortTip: {
+          zh: '點擊清除溪水中的 5 個垃圾與油污，讓植物們活過來！',
+          en: 'Tap to clear all 5 trash and oil items from the stream so the plants recover!'
+        },
         quiz: {
-          question: '步道旁的綠色植物在森林生態中主要扮演什麼角色？',
-          options: [
-            '透過光合作用製造養分，並能涵養水源、穩固邊坡',
-            '只負責消耗氧氣，無法提供棲地',
-            '只存在於沙漠，不會出現在溪邊'
-          ],
+          question: {
+            zh: '步道旁的綠色植物在森林生態中主要扮演什麼角色？',
+            en: 'What is the main ecological role of green plants along the trail?'
+          },
+          options: {
+            zh: ['透過光合作用製造養分，並能涵養水源、穩固邊坡', '只負責消耗氧氣，無法提供棲地', '只存在於沙漠，不會出現在溪邊'],
+            en: ['Produce nutrients via photosynthesis, retain water, and stabilize slopes', 'Only consume oxygen and provide no habitat', 'Exist only in deserts, never near streams']
+          },
           answer: 0,
-          explain: '植物是生態系的重要生產者，也能保護土壤與水源。'
+          explain: {
+            zh: '植物是生態系的重要生產者，也能保護土壤與水源。',
+            en: 'Plants are key primary producers that also protect soil and watersheds.'
+          }
         }
       },
       {
         id: 'snail',
-        name: '蝸牛',
-        issue: '農藥汙染',
+        name: { zh: '蝸牛', en: 'Snails' },
+        issue: { zh: '農藥汙染', en: 'Pesticide Pollution' },
         emoji: '🐌',
         x: '89%',
         y: '26%',
-        shortTip: '吹散 3 團農藥毒霧，並把乾淨的有機嫩葉送給蝸牛！',
+        shortTip: {
+          zh: '吹散 3 團農藥毒霧，並把乾淨的有機嫩葉送給蝸牛！',
+          en: 'Disperse all 3 pesticide clouds, then feed clean organic leaves to the snail!'
+        },
         quiz: {
-          question: '關於蝸牛的基本介紹，下列哪一項最貼切？',
-          options: [
-            '腹足類軟體動物，喜歡潮濕環境，常在落葉層分解有機物',
-            '脊椎動物的一種，體內有硬骨頭與魚鰭',
-            '會靠翅膀在空中長途遷徙'
-          ],
+          question: {
+            zh: '關於蝸牛的基本介紹，下列哪一項最貼切？',
+            en: 'Which description best fits snails?'
+          },
+          options: {
+            zh: ['腹足類軟體動物，喜歡潮濕環境，常在落葉層分解有機物', '脊椎動物的一種，體內有硬骨頭與魚鰭', '會靠翅膀在空中長途遷徙'],
+            en: ['Gastropod mollusks that prefer damp habitats and decompose litter', 'Vertebrates with internal bones and fins', 'Migrate long distances through the air with wings']
+          },
           answer: 0,
-          explain: '蝸牛屬於軟體動物門腹足綱，偏好潮濕微暗的環境，是森林落葉層的重要分解者。'
+          explain: {
+            zh: '蝸牛屬於軟體動物門腹足綱，偏好潮濕微暗的環境，是森林落葉層的重要分解者。',
+            en: 'Snails are gastropod mollusks that favor moist, shaded environments and help decompose leaf litter.'
+          }
         }
       }
     ];
@@ -598,6 +736,52 @@
       currentLevelId: null,
       cleanupFn: null
     };
+
+    function hideNextToQuizButton() {
+      const bar = document.getElementById('nextQuizBar');
+      if (bar) bar.classList.add('hidden');
+    }
+
+    function showNextToQuizButton(levelId) {
+      playSuccessChime();
+      const bar = document.getElementById('nextQuizBar');
+      const btn = document.getElementById('btnNextQuiz');
+      if (!bar || !btn) return;
+      btn.textContent = UI_TEXT[lang].nextToQuiz;
+      btn.onclick = () => goToQuiz(levelId);
+      bar.classList.remove('hidden');
+    }
+
+    function updateHeaderTexts() {
+      const t = UI_TEXT[lang];
+      document.getElementById('headerTitle').textContent = t.headerTitle;
+      document.getElementById('progressLabel').textContent = t.progressLabel;
+      document.getElementById('langLabel').textContent = t.langToggle;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? t.soundOn : t.soundOff;
+    }
+
+    function updateStaticTexts() {
+      const t = UI_TEXT[lang];
+      updateHeaderTexts();
+      document.getElementById('titleHeading').textContent = t.titleHeading;
+      document.getElementById('titleDesc').textContent = t.titleDesc;
+      document.getElementById('langHint').textContent = t.langHint;
+      document.getElementById('btnStartLabel').textContent = t.btnStart;
+      document.getElementById('mapHeading').innerHTML = `<span>🗺️</span> ${t.mapHeading}`;
+      document.getElementById('mapSub').textContent = t.mapSub;
+      document.getElementById('btnGoEnding').textContent = t.btnGoEnding;
+      document.getElementById('btnBackMapLevel').textContent = t.backMap;
+      document.getElementById('btnNextQuiz').textContent = t.nextToQuiz;
+      document.getElementById('btnBackMapQuiz').textContent = t.backMap;
+      document.getElementById('btnQuizRetry').textContent = t.quizRetry;
+      document.getElementById('btnQuizDone').textContent = t.quizDone;
+      document.getElementById('endingCertTag').textContent = t.endingCertTag;
+      document.getElementById('endingTitle').textContent = t.endingTitle;
+      document.getElementById('endingDesc').textContent = t.endingDesc;
+      document.getElementById('btnReplay').textContent = t.btnReplay;
+      document.getElementById('footerText').textContent = t.footer;
+    }
 
     function initAmbientFireflies() {
       const container = document.getElementById('ambientFireflies');
@@ -621,6 +805,7 @@
         state.cleanupFn();
         state.cleanupFn = null;
       }
+      hideNextToQuizButton();
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(screenId);
       if (target) target.classList.add('active');
@@ -647,11 +832,12 @@
 
     function renderMap() {
       updateProgressUI();
+      const t = UI_TEXT[lang];
 
       const badgeRow = document.getElementById('mapBadgeRow');
       badgeRow.innerHTML = LEVELS.map(lvl => {
         const done = state.completed.has(lvl.id);
-        return `<span class="text-lg transition-transform ${done ? 'scale-110' : 'opacity-25 grayscale'}" title="${lvl.name}：${done ? '已拯救' : '待拯救'}">${lvl.emoji}</span>`;
+        return `<span class="text-lg transition-transform ${done ? 'scale-110' : 'opacity-25 grayscale'}" title="${lvl.name[lang]}：${done ? t.savedLabel : t.pendingLabel}">${lvl.emoji}</span>`;
       }).join('');
 
       const container = document.getElementById('mapNodesContainer');
@@ -677,7 +863,7 @@
             done
               ? 'bg-amber-300/90 text-slate-900'
               : 'bg-slate-950/85 text-emerald-100 border border-emerald-400/20'
-          }">${lvl.name}</div>
+          }">${lvl.name[lang]}</div>
         `;
         container.appendChild(node);
       });
@@ -687,10 +873,10 @@
       const tip = document.getElementById('mapFairyTip');
       if (allDone) {
         btnEnding.classList.remove('hidden');
-        tip.innerHTML = '哇！動植物們都得救了！點擊右邊按鈕，一起喚醒龍崗步道！';
+        tip.innerHTML = t.mapTipDone;
       } else {
         btnEnding.classList.add('hidden');
-        tip.innerHTML = `已完成 <strong class="text-amber-300">${state.completed.size}/5</strong> 個關卡。點擊任一關卡，幫助龍崗步道好朋友！`;
+        tip.innerHTML = t.mapTipProgress(state.completed.size);
       }
     }
 
@@ -699,10 +885,10 @@
       const lvl = LEVELS.find(l => l.id === levelId);
       if (!lvl) return;
 
+      const t = UI_TEXT[lang];
       state.currentLevelId = levelId;
-      document.getElementById('levelTitle').innerHTML = `<span>${lvl.emoji}</span><span>${lvl.name}關卡</span><span class="text-xs sm:text-sm font-medium px-2.5 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-400/30 text-emerald-200">${lvl.issue}</span>`;
-      document.getElementById('levelDesc').textContent = lvl.shortTip;
-      document.getElementById('levelStatusPill').textContent = '互動小遊戲';
+      document.getElementById('levelTitle').innerHTML = `<span>${lvl.emoji}</span><span>${lvl.name[lang]} ${t.stageSuffix}</span><span class="text-xs sm:text-sm font-medium px-2.5 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-400/30 text-emerald-200">${lvl.issue[lang]}</span>`;
+      document.getElementById('levelDesc').textContent = lvl.shortTip[lang];
 
       const arena = document.getElementById('levelArena');
       arena.innerHTML = '';
@@ -726,11 +912,12 @@
       const lvl = LEVELS.find(l => l.id === levelId);
       if (!lvl) return;
 
+      const t = UI_TEXT[lang];
       document.getElementById('quizHeader').innerHTML = `
         <span class="text-3xl">${lvl.emoji}</span>
-        <span class="font-black text-emerald-200">${lvl.name}・基本介紹問答</span>
+        <span class="font-black text-emerald-200">${lvl.name[lang]}${t.quizHeaderSuffix}</span>
       `;
-      document.getElementById('quizQuestion').textContent = lvl.quiz.question;
+      document.getElementById('quizQuestion').textContent = lvl.quiz.question[lang];
 
       const feedback = document.getElementById('quizFeedback');
       feedback.classList.add('hidden');
@@ -742,7 +929,7 @@
       const optionsBox = document.getElementById('quizOptions');
       optionsBox.innerHTML = '';
 
-      const labeledOptions = lvl.quiz.options.map((text, idx) => ({
+      const labeledOptions = lvl.quiz.options[lang].map((text, idx) => ({
         text,
         isCorrect: idx === lvl.quiz.answer
       }));
@@ -760,7 +947,7 @@
             btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-emerald-600/40 border-2 border-emerald-300 text-white text-sm sm:text-base font-bold flex items-center gap-3';
             playTone(783.99, 0.2, 'triangle');
             feedback.className = 'rounded-2xl p-4 border mb-5 text-sm leading-relaxed bg-emerald-950/80 border-emerald-300/50 text-emerald-100';
-            feedback.textContent = `答對了！${lvl.quiz.explain}`;
+            feedback.textContent = `${t.quizCorrectPrefix}${lvl.quiz.explain[lang]}`;
             feedback.classList.remove('hidden');
             state.completed.add(levelId);
             updateProgressUI();
@@ -769,7 +956,7 @@
             btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-rose-900/50 border-2 border-rose-400 text-rose-100 text-sm sm:text-base font-bold flex items-center gap-3';
             playTone(210, 0.22, 'sawtooth');
             feedback.className = 'rounded-2xl p-4 border mb-5 text-sm leading-relaxed bg-rose-950/75 border-rose-400/50 text-rose-100';
-            feedback.textContent = '這題不太對喔，再想一想！';
+            feedback.textContent = t.quizWrong;
             feedback.classList.remove('hidden');
             document.getElementById('btnQuizRetry').classList.remove('hidden');
           }
@@ -782,13 +969,17 @@
       let remaining = 3;
       arena.style.background = 'linear-gradient(180deg, #1b2838 0%, #0f2922 100%)';
 
+      const labels = lang === 'zh'
+        ? { prompt: '點擊光害來源進行改善！', remain: (n) => `剩餘光害：${n}`, done: '光害已改善！✨', fix: '點擊改善', amber: '螢火蟲友善路燈', red: '包覆紅色玻璃紙', street: '路燈', torch: '手電筒', flash: '閃光燈' }
+        : { prompt: 'Tap light sources to fix glare!', remain: (n) => `Glare left: ${n}`, done: 'Glare fixed! ✨', fix: 'Tap to fix', amber: 'Firefly-Friendly Lamp', red: 'Red Cellophane Cover', street: 'Streetlamp', torch: 'Flashlight', flash: 'Camera Flash' };
+
       arena.innerHTML = `
-        <div class="absolute inset-0 p-4 flex flex-col justify-between">
+        <div class="w-full h-[420px] sm:h-[480px] p-4 flex flex-col justify-between relative">
           <div class="flex items-center justify-between text-xs font-bold z-20">
             <span class="px-3 py-1 rounded-full bg-slate-950/70 border border-amber-300/30 text-amber-200">
-              點擊光害來源進行改善！
+              ${labels.prompt}
             </span>
-            <span id="ffCounter" class="px-3 py-1 rounded-full bg-rose-500/80 text-white">剩餘光害：3</span>
+            <span id="ffCounter" class="px-3 py-1 rounded-full bg-rose-500/80 text-white">${labels.remain(3)}</span>
           </div>
           <div id="ffSwarm" class="absolute inset-0 pointer-events-none"></div>
           <div id="ffLightsLayer" class="absolute inset-0 z-10"></div>
@@ -797,9 +988,9 @@
       `;
 
       const lightPositions = [
-        { left: '22%', top: '38%', label: '路燈', mode: 'amber' },
-        { left: '52%', top: '32%', label: '手電筒', mode: 'red' },
-        { left: '76%', top: '58%', label: '閃光燈', mode: 'red' }
+        { left: '22%', top: '42%', label: labels.street, mode: 'amber' },
+        { left: '52%', top: '34%', label: labels.torch, mode: 'red' },
+        { left: '76%', top: '62%', label: labels.flash, mode: 'red' }
       ];
 
       const lightsLayer = arena.querySelector('#ffLightsLayer');
@@ -825,7 +1016,7 @@
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white text-slate-900 flex items-center justify-center text-3xl shadow-[0_0_50px_22px_rgba(255,255,255,0.85)] border-2 border-yellow-100 hover:scale-105 transition">
             💡
           </div>
-          <span class="mt-2 px-2 py-0.5 rounded-full bg-slate-950/80 text-[11px] font-bold text-white">${pos.label}（點擊改善）</span>
+          <span class="mt-2 px-2 py-0.5 rounded-full bg-slate-950/80 text-[11px] font-bold text-white">${pos.label}（${labels.fix}）</span>
         `;
 
         let cleared = false;
@@ -840,20 +1031,20 @@
           if (pos.mode === 'amber') {
             bulb.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-600/90 text-amber-100 flex items-center justify-center text-2xl shadow-[0_0_18px_4px_rgba(217,119,6,0.42)] border-2 border-amber-400/60';
             bulb.textContent = '🟠';
-            tag.textContent = '螢火蟲友善路燈';
+            tag.textContent = labels.amber;
             tag.className = 'mt-2 px-2.5 py-0.5 rounded-full bg-amber-500/90 text-[11px] font-black text-slate-950';
           } else {
             bulb.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-600/80 text-red-100 flex items-center justify-center text-2xl shadow-[0_0_20px_5px_rgba(220,38,38,0.4)] border-2 border-red-300/60';
             bulb.textContent = '🔴';
-            tag.textContent = '包覆紅色玻璃紙';
+            tag.textContent = labels.red;
           }
 
-          counter.textContent = `剩餘光害：${remaining}`;
+          counter.textContent = labels.remain(remaining);
           tint.style.backgroundColor = `rgba(255,255,255,${remaining * 0.05})`;
 
           if (remaining === 0) {
             counter.className = 'px-3 py-1 rounded-full bg-emerald-500 text-slate-950 font-black';
-            counter.textContent = '光害已改善！✨';
+            counter.textContent = labels.done;
             arena.style.background = 'linear-gradient(180deg, #061412 0%, #0b241d 100%)';
             swarm.innerHTML = '';
             for (let i = 0; i < 22; i++) {
@@ -866,7 +1057,7 @@
               f.style.animationDelay = Math.random() * 2 + 's';
               swarm.appendChild(f);
             }
-            setTimeout(() => goToQuiz('firefly'), 750);
+            showNextToQuizButton('firefly');
           }
         };
         lightsLayer.appendChild(btn);
@@ -877,7 +1068,7 @@
       const flip = dir === 'left' ? 'transform="translate(96, 0) scale(-1, 1)"' : '';
       if (type === 'scooter') {
         return `
-          <svg viewBox="0 0 96 48" class="w-20 h-10 sm:w-24 sm:h-12 drop-shadow-lg" aria-label="機車">
+          <svg viewBox="0 0 96 48" class="w-20 h-10 sm:w-24 sm:h-12 drop-shadow-lg" aria-label="Scooter">
             <g ${flip}>
               <circle cx="22" cy="36" r="9" fill="#0f172a" stroke="#94a3b8" stroke-width="3" />
               <circle cx="72" cy="36" r="9" fill="#0f172a" stroke="#94a3b8" stroke-width="3" />
@@ -891,7 +1082,7 @@
       }
 
       return `
-        <svg viewBox="0 0 96 48" class="w-24 h-12 sm:w-28 sm:h-14 drop-shadow-lg" aria-label="汽車">
+        <svg viewBox="0 0 96 48" class="w-24 h-12 sm:w-28 sm:h-14 drop-shadow-lg" aria-label="Car">
           <g ${flip}>
             <circle cx="24" cy="36" r="8.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="3" />
             <circle cx="70" cy="36" r="8.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="3" />
@@ -916,32 +1107,52 @@
       let speed = 1.65;
       let intervalId = null;
 
+      const labels = lang === 'zh'
+        ? {
+            guide: '每按 1 次前進 1 小格，往前 3 步才能安全過馬路！',
+            counter: (n) => `已護送：${n}/2`,
+            habitat: '安全棲地',
+            stepBtn: (s) => `🏃 往前一步 (${s}/3)`,
+            hit: '差點被車撞到！退回起點再試一次～',
+            safe: '安全回家！✨',
+            doneBtn: '✓ 蜥蜴與蛇都安全回家了！'
+          }
+        : {
+            guide: 'Tap once per step—3 steps to cross safely!',
+            counter: (n) => `Escorted: ${n}/2`,
+            habitat: 'Safe Habitat',
+            stepBtn: (s) => `🏃 Step Forward (${s}/3)`,
+            hit: 'Too close to traffic! Back to start.',
+            safe: 'Home safe! ✨',
+            doneBtn: '✓ Both lizard & snake made it!'
+          };
+
       arena.style.background = '#132a20';
       arena.innerHTML = `
-        <div class="relative w-full h-[330px] flex flex-col justify-between">
-          <div class="p-3 flex items-center justify-between z-20 text-xs font-bold">
+        <div class="relative w-full h-[420px] sm:h-[480px] flex flex-col justify-between">
+          <div class="p-3 flex items-center justify-between z-20 text-xs font-bold gap-2">
             <span class="px-3 py-1 rounded-full bg-slate-950/75 border border-emerald-400/30 text-emerald-100">
-              每按 1 次前進 1 小格，往前 3 步才能安全過馬路！
+              ${labels.guide}
             </span>
-            <span id="repCounter" class="px-3 py-1 rounded-full bg-amber-300/90 text-slate-900">已護送：0/2</span>
+            <span id="repCounter" class="px-3 py-1 rounded-full bg-amber-300/90 text-slate-900 shrink-0">${labels.counter(0)}</span>
           </div>
 
           <div class="relative flex-1 overflow-hidden">
-            <div class="absolute top-0 inset-x-0 h-16 bg-emerald-900/70 flex items-center justify-center text-xs text-emerald-200 border-b border-emerald-400/20">
-              🌲 安全棲地 🌲
+            <div class="absolute top-0 inset-x-0 h-20 bg-emerald-900/70 flex items-center justify-center text-sm font-bold text-emerald-200 border-b border-emerald-400/20">
+              ${labels.habitat}
             </div>
-            <div class="absolute top-16 bottom-16 inset-x-0 bg-slate-800 border-y-2 border-dashed border-amber-300/40 flex items-center">
+            <div class="absolute top-20 bottom-20 inset-x-0 bg-slate-800 border-y-2 border-dashed border-amber-300/40 flex items-center">
               <div id="carSprite" class="car-sprite absolute -translate-y-1/2 top-1/2 select-none" style="left: -20%;">
                 ${getVehicleSVG('car', 'right')}
               </div>
             </div>
-            <div id="reptileSprite" class="absolute left-1/2 -translate-x-1/2 text-4xl transition-all duration-200 z-10" style="top: 78%;">🦎</div>
+            <div id="reptileSprite" class="absolute left-1/2 -translate-x-1/2 text-4xl sm:text-5xl transition-all duration-200 z-10" style="top: 78%;">🦎</div>
             <div id="repMsg" class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-lg text-amber-200 drop-shadow"></div>
           </div>
 
           <div class="p-3 bg-slate-950/75 border-t border-emerald-400/20 flex items-center justify-center gap-3 z-20">
             <button id="btnCross" class="btn-magic px-6 py-2.5 rounded-xl text-sm cursor-pointer">
-              🏃 往前一步 (0/3)
+              ${labels.stepBtn(0)}
             </button>
           </div>
         </div>
@@ -957,7 +1168,7 @@
       function resetReptileToStart(message = '') {
         currentStep = 0;
         repEl.style.top = stepPositions[0] + '%';
-        btnCross.textContent = `🏃 往前一步 (0/${totalSteps})`;
+        btnCross.textContent = labels.stepBtn(0);
         if (message) {
           msgEl.textContent = message;
           msgEl.className = 'absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-base text-rose-300 drop-shadow';
@@ -977,7 +1188,7 @@
         if (!isBusy && currentStep > 0 && currentStep < totalSteps && carX > 36 && carX < 62) {
           isBusy = true;
           playTone(180, 0.25, 'sawtooth');
-          resetReptileToStart('差點被車撞到！退回起點再試一次～');
+          resetReptileToStart(labels.hit);
           setTimeout(() => { isBusy = false; }, 350);
         }
       }, 30);
@@ -988,22 +1199,22 @@
         currentStep = Math.min(totalSteps, currentStep + 1);
         repEl.style.top = stepPositions[currentStep] + '%';
         playTone(440 + currentStep * 55, 0.08, 'sine');
-        btnCross.textContent = `🏃 往前一步 (${currentStep}/${totalSteps})`;
+        btnCross.textContent = labels.stepBtn(currentStep);
 
         if (currentStep >= totalSteps) {
           isBusy = true;
           rescued++;
           playTone(659.25, 0.16, 'triangle');
-          counterEl.textContent = `已護送：${rescued}/${targetCount}`;
-          msgEl.textContent = '安全回家！✨';
+          counterEl.textContent = labels.counter(rescued);
+          msgEl.textContent = labels.safe;
           msgEl.className = 'absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-lg text-emerald-300 drop-shadow';
 
           if (rescued >= targetCount) {
             clearInterval(intervalId);
             btnCross.disabled = true;
-            btnCross.textContent = '✓ 蜥蜴與蛇都安全回家了！';
+            btnCross.textContent = labels.doneBtn;
             btnCross.className = 'px-6 py-2.5 rounded-xl text-sm bg-emerald-500 text-slate-950 font-black';
-            setTimeout(() => goToQuiz('reptile'), 650);
+            showNextToQuizButton('reptile');
           } else {
             setTimeout(() => {
               msgEl.textContent = '';
@@ -1025,17 +1236,21 @@
       let noiseLeft = 4;
       let sangCount = 0;
 
+      const labels = lang === 'zh'
+        ? { step1: '第一步：點擊 4 個噪音源（含講話聲）將牠們靜音！', noise: (n) => `噪音：${n}`, step2: '第二步：溪邊安靜了！依序點擊 3 顆蛙聲鍵完成合唱～', chorus: (n) => `合唱：${n}/3`, croak: '蛙聲', sang: '♪ 呱！' }
+        : { step1: 'Step 1: Mute all 4 noise sources (including talking)!', noise: (n) => `Noise: ${n}`, step2: 'Step 2: Quiet! Tap all 3 frog keys for the chorus~', chorus: (n) => `Chorus: ${n}/3`, croak: 'Croak', sang: '♪ Ribbit!' };
+
       arena.style.background = 'linear-gradient(180deg, #0b2430 0%, #0d3a3a 100%)';
       arena.innerHTML = `
-        <div class="relative w-full h-[330px] p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs font-bold z-20">
+        <div class="relative w-full h-[420px] sm:h-[480px] p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-bold z-20 gap-2">
             <span id="frogGuide" class="px-3 py-1 rounded-full bg-slate-950/75 border border-cyan-300/30 text-cyan-100">
-              第一步：點擊 4 個噪音源（含講話聲）將牠們靜音！
+              ${labels.step1}
             </span>
-            <span id="frogCounter" class="px-3 py-1 rounded-full bg-rose-500/80 text-white">噪音：4</span>
+            <span id="frogCounter" class="px-3 py-1 rounded-full bg-rose-500/80 text-white shrink-0">${labels.noise(4)}</span>
           </div>
 
-          <div id="noiseLayer" class="relative flex-1 flex items-center justify-around flex-wrap gap-2">
+          <div id="noiseLayer" class="relative flex-1 flex items-center justify-around flex-wrap gap-3">
             <button data-noise class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-rose-500/85 border-2 border-rose-200 text-3xl flex items-center justify-center cursor-pointer hover:scale-105 transition">
               <div class="sound-ring"></div>📢
             </button>
@@ -1051,14 +1266,14 @@
           </div>
 
           <div class="grid grid-cols-3 gap-3 pb-1">
-            <button data-frog="180" disabled class="frog-chorus-btn px-3 py-3 rounded-2xl bg-slate-800/80 border border-slate-600 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed">
-              <span class="text-xl">🐸</span><span>蛙聲</span>
+            <button data-frog="180" disabled class="frog-chorus-btn px-3 py-3.5 rounded-2xl bg-slate-800/80 border border-slate-600 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed">
+              <span class="text-xl">🐸</span><span>${labels.croak}</span>
             </button>
-            <button data-frog="230" disabled class="frog-chorus-btn px-3 py-3 rounded-2xl bg-slate-800/80 border border-slate-600 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed">
-              <span class="text-xl">🐸</span><span>蛙聲</span>
+            <button data-frog="230" disabled class="frog-chorus-btn px-3 py-3.5 rounded-2xl bg-slate-800/80 border border-slate-600 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed">
+              <span class="text-xl">🐸</span><span>${labels.croak}</span>
             </button>
-            <button data-frog="280" disabled class="frog-chorus-btn px-3 py-3 rounded-2xl bg-slate-800/80 border border-slate-600 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed">
-              <span class="text-xl">🐸</span><span>蛙聲</span>
+            <button data-frog="280" disabled class="frog-chorus-btn px-3 py-3.5 rounded-2xl bg-slate-800/80 border border-slate-600 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed">
+              <span class="text-xl">🐸</span><span>${labels.croak}</span>
             </button>
           </div>
         </div>
@@ -1079,15 +1294,15 @@
           if (ring) ring.remove();
           btn.className = 'relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-800/70 border border-emerald-400/30 text-2xl flex items-center justify-center opacity-60';
           btn.textContent = '🔇';
-          counter.textContent = `噪音：${noiseLeft}`;
+          counter.textContent = labels.noise(noiseLeft);
 
           if (noiseLeft === 0) {
             counter.className = 'px-3 py-1 rounded-full bg-cyan-400 text-slate-950 font-black';
-            counter.textContent = '合唱：0/3';
-            guide.textContent = '第二步：溪邊安靜了！依序點擊 3 顆蛙聲鍵完成合唱～';
+            counter.textContent = labels.chorus(0);
+            guide.textContent = labels.step2;
             frogBtns.forEach(fb => {
               fb.disabled = false;
-              fb.className = 'frog-chorus-btn btn-forest px-3 py-3 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer hover:scale-105 transition';
+              fb.className = 'frog-chorus-btn btn-forest px-3 py-3.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer hover:scale-105 transition';
             });
           }
         };
@@ -1101,12 +1316,12 @@
           sangCount++;
           playFrogCroak(Number(fb.dataset.frog));
           fb.disabled = true;
-          fb.className = 'frog-chorus-btn px-3 py-3 rounded-2xl bg-amber-300 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5';
-          fb.innerHTML = '<span class="text-xl">🐸</span><span>♪ 呱！</span>';
-          counter.textContent = `合唱：${sangCount}/3`;
+          fb.className = 'frog-chorus-btn px-3 py-3.5 rounded-2xl bg-amber-300 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5';
+          fb.innerHTML = `<span class="text-xl">🐸</span><span>${labels.sang}</span>`;
+          counter.textContent = labels.chorus(sangCount);
 
           if (sangCount === 3) {
-            setTimeout(() => goToQuiz('frog'), 550);
+            showNextToQuizButton('frog');
           }
         };
       });
@@ -1114,21 +1329,25 @@
 
     function setupPlantLevel(arena) {
       let trashLeft = 5;
+      const labels = lang === 'zh'
+        ? { prompt: '點擊清除溪水中的 5 個垃圾與油污！', remain: (n) => `剩餘污染：${n}`, done: '溪水清澈了！💧' }
+        : { prompt: 'Tap to clear 5 trash & oil items from the stream!', remain: (n) => `Pollutants left: ${n}`, done: 'Water is clear! 💧' };
+
       arena.style.background = 'linear-gradient(180deg, #1b2e26 0%, #3b3722 45%, #2e3429 100%)';
       arena.innerHTML = `
-        <div class="relative w-full h-[330px] p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs font-bold z-20">
+        <div class="relative w-full h-[420px] sm:h-[480px] p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-bold z-20 gap-2">
             <span class="px-3 py-1 rounded-full bg-slate-950/75 border border-emerald-400/30 text-emerald-100">
-              點擊清除溪水中的 5 個垃圾與油污！
+              ${labels.prompt}
             </span>
-            <span id="plantCounter" class="px-3 py-1 rounded-full bg-amber-600 text-white">剩餘污染：5</span>
+            <span id="plantCounter" class="px-3 py-1 rounded-full bg-amber-600 text-white shrink-0">${labels.remain(5)}</span>
           </div>
 
-          <div id="bankPlants" class="flex items-end justify-around text-4xl sm:text-5xl opacity-55 grayscale transition-all duration-700 pt-2">
+          <div id="bankPlants" class="flex items-end justify-around text-4xl sm:text-6xl opacity-55 grayscale transition-all duration-700 pt-2">
             <span>🥀</span><span>🌾</span><span>🥀</span><span>🌾</span><span>🥀</span>
           </div>
 
-          <div id="riverBox" class="water-surface relative h-36 rounded-2xl border border-cyan-300/30 overflow-hidden" style="background: linear-gradient(180deg, #4b4632 0%, #2d3124 100%);">
+          <div id="riverBox" class="water-surface relative h-44 sm:h-52 rounded-2xl border border-cyan-300/30 overflow-hidden" style="background: linear-gradient(180deg, #4b4632 0%, #2d3124 100%);">
             <button data-trash class="absolute left-[10%] top-[25%] text-3xl sm:text-4xl cursor-pointer hover:scale-125 transition">🥤</button>
             <button data-trash class="absolute left-[32%] top-[55%] text-3xl sm:text-4xl cursor-pointer hover:scale-125 transition">🛢️</button>
             <button data-trash class="absolute left-[54%] top-[22%] text-3xl sm:text-4xl cursor-pointer hover:scale-125 transition">🛍️</button>
@@ -1149,7 +1368,7 @@
           btn.style.transform = 'scale(0) rotate(30deg)';
           btn.style.opacity = '0';
           btn.style.pointerEvents = 'none';
-          counter.textContent = `剩餘污染：${trashLeft}`;
+          counter.textContent = labels.remain(trashLeft);
 
           const ratio = (5 - trashLeft) / 5;
           if (ratio >= 0.4) riverBox.style.background = 'linear-gradient(180deg, #27585e 0%, #17414a 100%)';
@@ -1157,10 +1376,10 @@
 
           if (trashLeft === 0) {
             counter.className = 'px-3 py-1 rounded-full bg-emerald-400 text-slate-950 font-black';
-            counter.textContent = '溪水清澈了！💧';
-            bankPlants.className = 'flex items-end justify-around text-4xl sm:text-5xl opacity-100 grayscale-0 transition-all duration-700 pt-2 scale-105';
+            counter.textContent = labels.done;
+            bankPlants.className = 'flex items-end justify-around text-4xl sm:text-6xl opacity-100 grayscale-0 transition-all duration-700 pt-2 scale-105';
             bankPlants.innerHTML = '<span>🌸</span><span>🌿</span><span>🌼</span><span>🌿</span><span>🌺</span>';
-            setTimeout(() => goToQuiz('plant'), 650);
+            showNextToQuizButton('plant');
           }
         };
       });
@@ -1168,32 +1387,36 @@
 
     function setupSnailLevel(arena) {
       let cloudsLeft = 3;
+      const labels = lang === 'zh'
+        ? { step1: '第一步：點擊吹散 3 團農藥毒霧！', cloudCount: (n) => `毒霧：${n}`, cloudTag: '☠️ 農藥毒霧', locked: '🥬 先吹散毒霧才能餵食嫩葉', clean: '空氣清新了！', step2: '第二步：點擊下方按鈕，把乾淨的有機嫩葉送給蝸牛！', feed: '🥬 送出乾淨的有機嫩葉', fed: '✓ 蝸牛開心地吃著嫩葉！' }
+        : { step1: 'Step 1: Disperse all 3 pesticide clouds!', cloudCount: (n) => `Clouds: ${n}`, cloudTag: '☠️ Pesticide Mist', locked: '🥬 Clear mist before feeding leaves', clean: 'Air is fresh!', step2: 'Step 2: Tap below to feed clean organic leaves!', feed: '🥬 Feed Clean Organic Leaves', fed: '✓ Snail is happily munching!' };
+
       arena.style.background = 'linear-gradient(180deg, #1b2824 0%, #14332a 100%)';
       arena.innerHTML = `
-        <div class="relative w-full h-[330px] p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs font-bold z-20">
+        <div class="relative w-full h-[420px] sm:h-[480px] p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-bold z-20 gap-2">
             <span id="snailGuide" class="px-3 py-1 rounded-full bg-slate-950/75 border border-emerald-400/30 text-emerald-100">
-              第一步：點擊吹散 3 團農藥毒霧！
+              ${labels.step1}
             </span>
-            <span id="snailCounter" class="px-3 py-1 rounded-full bg-purple-600 text-white">毒霧：3</span>
+            <span id="snailCounter" class="px-3 py-1 rounded-full bg-purple-600 text-white shrink-0">${labels.cloudCount(3)}</span>
           </div>
 
           <div class="relative flex-1 flex items-center justify-center">
-            <div id="snailChar" class="text-6xl transition-all duration-500">🐌</div>
+            <div id="snailChar" class="text-6xl sm:text-7xl transition-all duration-500">🐌</div>
             <button data-cloud class="toxic-cloud absolute left-[18%] top-[28%] px-4 py-3 rounded-full bg-purple-700/80 border border-purple-300/60 text-white text-sm font-bold cursor-pointer hover:scale-105 shadow-lg">
-              ☠️ 農藥毒霧
+              ${labels.cloudTag}
             </button>
             <button data-cloud class="toxic-cloud absolute right-[16%] top-[26%] px-4 py-3 rounded-full bg-purple-700/80 border border-purple-300/60 text-white text-sm font-bold cursor-pointer hover:scale-105 shadow-lg">
-              ☠️ 農藥毒霧
+              ${labels.cloudTag}
             </button>
             <button data-cloud class="toxic-cloud absolute left-[38%] bottom-[16%] px-4 py-3 rounded-full bg-purple-700/80 border border-purple-300/60 text-white text-sm font-bold cursor-pointer hover:scale-105 shadow-lg">
-              ☠️ 農藥毒霧
+              ${labels.cloudTag}
             </button>
           </div>
 
           <div class="flex items-center justify-center">
             <button id="feedLeafBtn" disabled class="px-6 py-2.5 rounded-2xl bg-slate-800/80 border border-slate-600 text-slate-400 font-bold text-sm transition cursor-not-allowed">
-              🥬 先吹散毒霧才能餵食嫩葉
+              ${labels.locked}
             </button>
           </div>
         </div>
@@ -1212,15 +1435,15 @@
           cloudsLeft--;
           playTone(392 + (3 - cloudsLeft) * 100, 0.12, 'sine');
           btn.classList.add('cleared');
-          counter.textContent = `毒霧：${cloudsLeft}`;
+          counter.textContent = labels.cloudCount(cloudsLeft);
 
           if (cloudsLeft === 0) {
             counter.className = 'px-3 py-1 rounded-full bg-emerald-400 text-slate-950 font-black';
-            counter.textContent = '空氣清新了！';
-            guide.textContent = '第二步：點擊下方按鈕，把乾淨的有機嫩葉送給蝸牛！';
+            counter.textContent = labels.clean;
+            guide.textContent = labels.step2;
             feedBtn.disabled = false;
             feedBtn.className = 'btn-forest px-6 py-2.5 rounded-2xl font-bold text-sm transition cursor-pointer hover:scale-105';
-            feedBtn.textContent = '🥬 送出乾淨的有機嫩葉';
+            feedBtn.textContent = labels.feed;
           }
         };
       });
@@ -1229,10 +1452,10 @@
         if (cloudsLeft > 0) return;
         playTone(659.25, 0.15, 'triangle');
         feedBtn.disabled = true;
-        feedBtn.textContent = '✓ 蝸牛開心地吃著嫩葉！';
+        feedBtn.textContent = labels.fed;
         snailChar.textContent = '🐌🥬✨';
         snailChar.classList.add('scale-110');
-        setTimeout(() => goToQuiz('snail'), 650);
+        showNextToQuizButton('snail');
       };
     }
 
@@ -1264,6 +1487,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       initAmbientFireflies();
+      updateStaticTexts();
       updateProgressUI();
     });
   </script>
