@@ -486,6 +486,15 @@
       } catch (e) {}
     }
 
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
     const LEVELS = [
       {
         id: 'firefly',
@@ -513,7 +522,7 @@
         emoji: '🦎',
         x: '36%',
         y: '30%',
-        shortTip: '抓準汽機車空檔，護送蜥蜴與蛇各 1 次安全過馬路！',
+        shortTip: '每按 1 次前進 1 小格，往前 3 步才能過馬路；護送蜥蜴與蛇各 1 次！',
         quiz: {
           question: '下列哪一項是爬蟲類常見的基本特徵？',
           options: [
@@ -733,15 +742,21 @@
       const optionsBox = document.getElementById('quizOptions');
       optionsBox.innerHTML = '';
 
+      const labeledOptions = lvl.quiz.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === lvl.quiz.answer
+      }));
+      const shuffledOptions = shuffleArray(labeledOptions);
+
       const labels = ['A', 'B', 'C'];
-      lvl.quiz.options.forEach((opt, idx) => {
+      shuffledOptions.forEach((opt, idx) => {
         const btn = document.createElement('button');
         btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-slate-900/75 hover:bg-emerald-950/80 border border-emerald-400/25 text-emerald-100 text-sm sm:text-base font-bold flex items-center gap-3 transition cursor-pointer';
-        btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-amber-300/20 border border-amber-300/40 text-amber-200 flex items-center justify-center text-xs font-black shrink-0">${labels[idx]}</span><span>${opt}</span>`;
+        btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-amber-300/20 border border-amber-300/40 text-amber-200 flex items-center justify-center text-xs font-black shrink-0">${labels[idx]}</span><span>${opt.text}</span>`;
 
         btn.onclick = () => {
           optionsBox.querySelectorAll('button').forEach(b => b.disabled = true);
-          if (idx === lvl.quiz.answer) {
+          if (opt.isCorrect) {
             btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-emerald-600/40 border-2 border-emerald-300 text-white text-sm sm:text-base font-bold flex items-center gap-3';
             playTone(783.99, 0.2, 'triangle');
             feedback.className = 'rounded-2xl p-4 border mb-5 text-sm leading-relaxed bg-emerald-950/80 border-emerald-300/50 text-emerald-100';
@@ -891,13 +906,15 @@
 
     function setupReptileLevel(arena) {
       const targetCount = 2;
+      const totalSteps = 3;
+      const stepPositions = [78, 54, 30, 8];
       const emojis = ['🦎', '🐍'];
       const vehicles = ['car', 'scooter'];
       let rescued = 0;
-      let isCrossing = false;
+      let currentStep = 0;
+      let isBusy = false;
       let carX = -20;
       let speed = 1.65;
-      let reptileY = 78;
       let intervalId = null;
 
       arena.style.background = '#132a20';
@@ -905,7 +922,7 @@
         <div class="relative w-full h-[330px] flex flex-col justify-between">
           <div class="p-3 flex items-center justify-between z-20 text-xs font-bold">
             <span class="px-3 py-1 rounded-full bg-slate-950/75 border border-emerald-400/30 text-emerald-100">
-              觀察汽機車空檔，護送蜥蜴與蛇各 1 次安全過馬路！
+              每按 1 次前進 1 小格，往前 3 步才能安全過馬路！
             </span>
             <span id="repCounter" class="px-3 py-1 rounded-full bg-amber-300/90 text-slate-900">已護送：0/2</span>
           </div>
@@ -919,13 +936,13 @@
                 ${getVehicleSVG('car', 'right')}
               </div>
             </div>
-            <div id="reptileSprite" class="absolute left-1/2 -translate-x-1/2 text-4xl transition-all duration-300 z-10" style="top: 78%;">🦎</div>
+            <div id="reptileSprite" class="absolute left-1/2 -translate-x-1/2 text-4xl transition-all duration-200 z-10" style="top: 78%;">🦎</div>
             <div id="repMsg" class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-lg text-amber-200 drop-shadow"></div>
           </div>
 
           <div class="p-3 bg-slate-950/75 border-t border-emerald-400/20 flex items-center justify-center gap-3 z-20">
             <button id="btnCross" class="btn-magic px-6 py-2.5 rounded-xl text-sm cursor-pointer">
-              🏃 點擊幫助牠過馬路！
+              🏃 往前一步 (0/3)
             </button>
           </div>
         </div>
@@ -938,6 +955,17 @@
       const btnCross = arena.querySelector('#btnCross');
       let vehicleIndex = 0;
 
+      function resetReptileToStart(message = '') {
+        currentStep = 0;
+        repEl.style.top = stepPositions[0] + '%';
+        btnCross.textContent = `🏃 往前一步 (0/${totalSteps})`;
+        if (message) {
+          msgEl.textContent = message;
+          msgEl.className = 'absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-base text-rose-300 drop-shadow';
+          setTimeout(() => { msgEl.textContent = ''; }, 950);
+        }
+      }
+
       intervalId = setInterval(() => {
         carX += speed;
         if (carX > 110) {
@@ -947,54 +975,46 @@
         }
         carEl.style.left = carX + '%';
 
-        if (isCrossing && carX > 36 && carX < 62 && reptileY > 18 && reptileY < 68) {
-          isCrossing = false;
-          reptileY = 78;
-          repEl.style.top = '78%';
+        if (!isBusy && currentStep > 0 && currentStep < totalSteps && carX > 36 && carX < 62) {
+          isBusy = true;
           playTone(180, 0.25, 'sawtooth');
-          msgEl.textContent = '差點被車撞到！再抓準空檔一次～';
-          msgEl.className = 'absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-base text-rose-300 drop-shadow';
-          setTimeout(() => { msgEl.textContent = ''; }, 1000);
+          resetReptileToStart('差點被車撞到！退回起點再試一次～');
+          setTimeout(() => { isBusy = false; }, 350);
         }
       }, 30);
 
       btnCross.onclick = () => {
-        if (isCrossing || rescued >= targetCount) return;
-        isCrossing = true;
-        playTone(440, 0.08, 'sine');
-        const moveInterval = setInterval(() => {
-          if (!isCrossing) {
-            clearInterval(moveInterval);
-            return;
-          }
-          reptileY -= 14;
-          repEl.style.top = reptileY + '%';
-          if (reptileY <= 8) {
-            clearInterval(moveInterval);
-            isCrossing = false;
-            rescued++;
-            playTone(659.25, 0.16, 'triangle');
-            counterEl.textContent = `已護送：${rescued}/${targetCount}`;
-            msgEl.textContent = '安全回家！✨';
-            msgEl.className = 'absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-lg text-emerald-300 drop-shadow';
+        if (isBusy || rescued >= targetCount) return;
 
-            if (rescued >= targetCount) {
-              clearInterval(intervalId);
-              btnCross.disabled = true;
-              btnCross.textContent = '✓ 蜥蜴與蛇都安全回家了！';
-              btnCross.className = 'px-6 py-2.5 rounded-xl text-sm bg-emerald-500 text-slate-950 font-black';
-              setTimeout(() => goToQuiz('reptile'), 650);
-            } else {
-              setTimeout(() => {
-                msgEl.textContent = '';
-                reptileY = 78;
-                repEl.style.top = '78%';
-                repEl.textContent = emojis[rescued];
-                speed += 0.25;
-              }, 650);
-            }
+        currentStep = Math.min(totalSteps, currentStep + 1);
+        repEl.style.top = stepPositions[currentStep] + '%';
+        playTone(440 + currentStep * 55, 0.08, 'sine');
+        btnCross.textContent = `🏃 往前一步 (${currentStep}/${totalSteps})`;
+
+        if (currentStep >= totalSteps) {
+          isBusy = true;
+          rescued++;
+          playTone(659.25, 0.16, 'triangle');
+          counterEl.textContent = `已護送：${rescued}/${targetCount}`;
+          msgEl.textContent = '安全回家！✨';
+          msgEl.className = 'absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-lg text-emerald-300 drop-shadow';
+
+          if (rescued >= targetCount) {
+            clearInterval(intervalId);
+            btnCross.disabled = true;
+            btnCross.textContent = '✓ 蜥蜴與蛇都安全回家了！';
+            btnCross.className = 'px-6 py-2.5 rounded-xl text-sm bg-emerald-500 text-slate-950 font-black';
+            setTimeout(() => goToQuiz('reptile'), 650);
+          } else {
+            setTimeout(() => {
+              msgEl.textContent = '';
+              repEl.textContent = emojis[rescued];
+              speed += 0.25;
+              resetReptileToStart();
+              isBusy = false;
+            }, 650);
           }
-        }, 120);
+        }
       };
 
       state.cleanupFn = () => {
