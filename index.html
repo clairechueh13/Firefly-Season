@@ -291,9 +291,9 @@
           <svg viewBox="0 0 800 420" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
             <path d="M-20 350 Q160 320 310 365 T620 340 T820 360 L820 430 L-20 430 Z" fill="#0e4a5f" opacity="0.55" />
             <path d="M-20 368 Q180 342 320 380 T650 355 T820 375 L820 430 L-20 430 Z" fill="#0c627a" opacity="0.4" />
-            <path d="M 90 315 C 190 290, 210 140, 310 135 C 410 130, 390 285, 495 275 C 600 265, 595 120, 710 110"
+            <path d="M 88 310 C 175 265, 195 145, 248 138 C 325 128, 345 282, 408 276 C 482 270, 505 142, 560 142 C 630 142, 650 112, 712 108"
               fill="none" stroke="rgba(167, 243, 208, 0.25)" stroke-width="26" stroke-linecap="round" />
-            <path d="M 90 315 C 190 290, 210 140, 310 135 C 410 130, 390 285, 495 275 C 600 265, 595 120, 710 110"
+            <path d="M 88 310 C 175 265, 195 145, 248 138 C 325 128, 345 282, 408 276 C 482 270, 505 142, 560 142 C 630 142, 650 112, 712 108"
               fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round" opacity="0.65" />
             <text x="32" y="100" font-size="34" opacity="0.35">🌿</text>
             <text x="720" y="310" font-size="38" opacity="0.35">🌿</text>
@@ -501,9 +501,9 @@
         name: '螢火蟲',
         issue: '光害',
         emoji: '✨',
-        x: '12%',
-        y: '73%',
-        shortTip: '調整路燈與車頭燈為友善光源，並替手電筒、閃光燈套上紅光紙！',
+        x: '11%',
+        y: '74%',
+        shortTip: '調整路燈為友善光源，並替手電筒、閃光燈包覆紅色玻璃紙！',
         quiz: {
           question: '螢火蟲屬於完全變態昆蟲，牠的一生會經歷哪四個階段？',
           options: [
@@ -520,8 +520,8 @@
         name: '爬蟲類',
         issue: '路殺',
         emoji: '🦎',
-        x: '36%',
-        y: '30%',
+        x: '31%',
+        y: '33%',
         shortTip: '每按 1 次前進 1 小格，往前 3 步才能過馬路；護送蜥蜴與蛇各 1 次！',
         quiz: {
           question: '下列哪一項是爬蟲類常見的基本特徵？',
@@ -539,8 +539,8 @@
         name: '青蛙',
         issue: '聲音汙染',
         emoji: '🐸',
-        x: '60%',
-        y: '64%',
+        x: '51%',
+        y: '66%',
         shortTip: '先將 4 個噪音源（含講話聲）靜音，再點擊 3 顆蛙聲鍵合唱！',
         quiz: {
           question: '關於青蛙的基本介紹，下列哪一項正確？',
@@ -558,8 +558,8 @@
         name: '植物',
         issue: '水污染',
         emoji: '🌿',
-        x: '82%',
-        y: '24%',
+        x: '70%',
+        y: '34%',
         shortTip: '點擊清除溪水中的 5 個垃圾與油污，讓植物們活過來！',
         quiz: {
           question: '步道旁的綠色植物在森林生態中主要扮演什麼角色？',
@@ -577,8 +577,8 @@
         name: '蝸牛',
         issue: '農藥汙染',
         emoji: '🐌',
-        x: '48%',
-        y: '80%',
+        x: '89%',
+        y: '26%',
         shortTip: '吹散 3 團農藥毒霧，並把乾淨的有機嫩葉送給蝸牛！',
         quiz: {
           question: '關於蝸牛的基本介紹，下列哪一項最貼切？',
@@ -779,7 +779,7 @@
     }
 
     function setupFireflyLevel(arena) {
-      let remaining = 4;
+      let remaining = 3;
       arena.style.background = 'linear-gradient(180deg, #1b2838 0%, #0f2922 100%)';
 
       arena.innerHTML = `
@@ -788,7 +788,7 @@
             <span class="px-3 py-1 rounded-full bg-slate-950/70 border border-amber-300/30 text-amber-200">
               點擊光害來源進行改善！
             </span>
-            <span id="ffCounter" class="px-3 py-1 rounded-full bg-rose-500/80 text-white">剩餘光害：4</span>
+            <span id="ffCounter" class="px-3 py-1 rounded-full bg-rose-500/80 text-white">剩餘光害：3</span>
           </div>
           <div id="ffSwarm" class="absolute inset-0 pointer-events-none"></div>
           <div id="ffLightsLayer" class="absolute inset-0 z-10"></div>
@@ -797,10 +797,9 @@
       `;
 
       const lightPositions = [
-        { left: '18%', top: '34%', label: '路燈', mode: 'amber' },
-        { left: '52%', top: '26%', label: '手電筒', mode: 'red' },
-        { left: '78%', top: '42%', label: '車頭燈', mode: 'amber' },
-        { left: '38%', top: '65%', label: '閃光燈', mode: 'red' }
+        { left: '22%', top: '38%', label: '路燈', mode: 'amber' },
+        { left: '52%', top: '32%', label: '手電筒', mode: 'red' },
+        { left: '76%', top: '58%', label: '閃光燈', mode: 'red' }
       ];
 
       const lightsLayer = arena.querySelector('#ffLightsLayer');
@@ -834,7 +833,7 @@
           if (cleared) return;
           cleared = true;
           remaining--;
-          playTone(320 + (4 - remaining) * 110, 0.14, 'triangle');
+          playTone(320 + (3 - remaining) * 120, 0.14, 'triangle');
 
           const bulb = btn.querySelector('div');
           const tag = btn.querySelector('span');
@@ -846,11 +845,11 @@
           } else {
             bulb.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-600/80 text-red-100 flex items-center justify-center text-2xl shadow-[0_0_20px_5px_rgba(220,38,38,0.4)] border-2 border-red-300/60';
             bulb.textContent = '🔴';
-            tag.textContent = '已套紅光紙';
+            tag.textContent = '包覆紅色玻璃紙';
           }
 
           counter.textContent = `剩餘光害：${remaining}`;
-          tint.style.backgroundColor = `rgba(255,255,255,${remaining * 0.04})`;
+          tint.style.backgroundColor = `rgba(255,255,255,${remaining * 0.05})`;
 
           if (remaining === 0) {
             counter.className = 'px-3 py-1 rounded-full bg-emerald-500 text-slate-950 font-black';
