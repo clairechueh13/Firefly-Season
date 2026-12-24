@@ -235,9 +235,9 @@
           🧚
         </div>
         <div>
-          <h1 id="headerTitle" class="text-sm sm:text-base font-black tracking-wide text-amber-200 leading-tight">拯救龍崗步道 Save Longgang Trail</h1>
+          <h1 id="headerTitle" class="text-sm sm:text-base font-black tracking-wide text-amber-200 leading-tight">拯救龍崗步道</h1>
           <div class="flex items-center gap-2 text-xs text-emerald-200/90">
-            <span id="progressLabel">進度 Progress</span>
+            <span id="progressLabel">進度</span>
             <div class="w-20 sm:w-28 h-2 bg-slate-900/70 rounded-full overflow-hidden border border-emerald-400/20">
               <div id="progressBar" class="h-full bg-gradient-to-r from-amber-300 via-yellow-400 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
             </div>
@@ -254,7 +254,7 @@
 
         <button id="btnSound" onclick="toggleSound()" class="px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-amber-300/30 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1 transition cursor-pointer" title="音效開關 / Sound Toggle">
           <span id="soundIcon">🔊</span>
-          <span id="soundLabel" class="hidden sm:inline">音效開 On</span>
+          <span id="soundLabel" class="hidden sm:inline">音效開</span>
         </button>
       </div>
     </header>
@@ -304,7 +304,7 @@
           拯救龍崗步道
         </h2>
         <p id="titleDesc" class="max-w-xl mx-auto text-sm sm:text-base text-emerald-100/90 leading-relaxed mb-7">
-          歡迎來到龍崗步道。這裡的動植物們有一些困擾，正在等著我們幫忙！一起化身小精靈，守護牠們的家園吧！
+          歡迎來到龍崗步道。這裡的動植物們有一些困擾，正在等著我們幫忙！<br>一起化身小精靈，守護牠們的家園吧！
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-7 text-xs sm:text-sm text-emerald-200/90">
@@ -371,7 +371,7 @@
 
     <section id="screenLevel" class="screen flex-1">
       <div class="glass-card rounded-3xl p-4 sm:p-6">
-        <div class="flex items-center justify-between gap-3 mb-3">
+        <div id="levelBackBar" class="flex items-center justify-between gap-3 mb-3">
           <button onclick="backToMap()" class="px-3 py-1.5 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-emerald-400/25 text-emerald-100 text-xs sm:text-sm font-bold flex items-center gap-1 cursor-pointer">
             <span>←</span> <span id="btnBackMapLevel">返回地圖</span>
           </button>
@@ -408,8 +408,11 @@
         <div id="quizFeedback" class="hidden rounded-2xl p-4 border mb-5 text-sm leading-relaxed"></div>
 
         <div class="flex flex-wrap items-center justify-end gap-3">
-          <button id="btnQuizRetry" onclick="renderQuiz(state.currentLevelId)" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-300/30 text-amber-200 text-sm font-bold cursor-pointer">
+          <button id="btnQuizRetry" onclick="renderQuiz(state.currentLevelId, state.quizIndex)" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-300/30 text-amber-200 text-sm font-bold cursor-pointer">
             再試一次
+          </button>
+          <button id="btnQuizNextQ" onclick="renderQuiz(state.currentLevelId, state.quizIndex + 1)" class="hidden btn-forest px-6 py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+            下一題 →
           </button>
           <button id="btnQuizDone" onclick="backToMap()" class="hidden btn-magic px-6 py-2.5 rounded-xl text-sm cursor-pointer">
             領取徽章並返回地圖 →
@@ -462,8 +465,8 @@
             </div>
           </div>
 
-          <p id="endingThanks" class="text-sm sm:text-base font-bold text-amber-200 mb-3">
-            第 27 屆 生態解說群 感謝您的參與
+          <p id="endingThanks" class="text-sm sm:text-base font-bold text-amber-200 mb-3 leading-relaxed">
+            NTOU 第27屆 生態解說群<br>感謝您的參與！
           </p>
           <button id="btnReplay" onclick="resetGame()" class="btn-magic px-7 py-3 rounded-2xl text-sm sm:text-base cursor-pointer">
             🔄 再玩一次
@@ -473,7 +476,7 @@
     </section>
 
     <footer id="footerText" class="mt-4 text-center text-[11px] text-emerald-200/50">
-      拯救龍崗步道｜闖關互動小遊戲
+      NTOU 第27屆 生態解說群 | 拯救龍崗步道 闖關活動
     </footer>
   </div>
 
@@ -508,7 +511,7 @@
         if (activeScreen.id === 'screenLevel') {
           openLevel(state.currentLevelId);
         } else if (activeScreen.id === 'screenQuiz') {
-          renderQuiz(state.currentLevelId);
+          renderQuiz(state.currentLevelId, state.quizIndex);
         }
       }
       playTone(659.25, 0.08, 'triangle');
@@ -539,23 +542,8 @@
       });
     }
 
-    function playFrogCroak(baseFreq = 190) {
-      if (!soundEnabled) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(baseFreq, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq + 100, ctx.currentTime + 0.09);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.16);
-      } catch (e) {}
+    function playFrogCroak() {
+      // 青蛙關卡已取消蛙聲
     }
 
     function shuffleArray(arr) {
@@ -575,7 +563,7 @@
         soundOn: '音效開',
         soundOff: '音效關',
         titleHeading: '拯救龍崗步道',
-        titleDesc: '歡迎來到龍崗步道。這裡的動植物們有一些困擾，正在等著我們幫忙！一起化身小精靈，守護牠們的家園吧！',
+        titleDesc: '歡迎來到龍崗步道。這裡的動植物們有一些困擾，正在等著我們幫忙！<br>一起化身小精靈，守護牠們的家園吧！',
         langHint: '右上角可選擇中英文 · Switch language at the top right',
         btnStart: '開始',
         mapHeading: '地圖',
@@ -584,19 +572,19 @@
         backMap: '返回地圖',
         nextToQuiz: '下一步 →',
         quizRetry: '再試一次',
+        quizNextQ: '下一題 →',
         quizDone: '領取徽章並返回地圖 →',
         quizCorrectPrefix: '答對了！',
         quizWrong: '這題不太對喔，再想一想！',
         endingCertTag: '龍崗步道守護者榮譽證書',
         endingTitle: '龍崗步道的動植物們活過來了！',
         endingDesc: '謝謝你的努力！今晚的龍崗步道恢復了溫柔的微光，溪水清澈、蛙鳴起伏、爬蟲安心通行，螢火蟲也在空中自在飛舞。',
-        endingThanks: '第 27 屆 生態解說群 感謝您的參與',
+        endingThanks: 'NTOU 第27屆 生態解說群<br>感謝您的參與！',
         btnReplay: '🔄 再玩一次',
-        footer: '拯救龍崗步道｜闖關互動小遊戲',
+        footer: 'NTOU 第27屆 生態解說群 | 拯救龍崗步道 闖關活動',
         savedLabel: '已拯救',
         pendingLabel: '待拯救',
         stageSuffix: '關卡',
-        quizHeaderSuffix: '・基本介紹問答',
         mapTipDone: '哇！動植物們都得救了！點擊右邊按鈕，一起喚醒龍崗步道！',
         mapTipProgress: (n) => `已完成 <strong class="text-amber-300">${n}/5</strong> 個關卡。點擊任一關卡，幫助龍崗步道好朋友！`
       },
@@ -607,7 +595,7 @@
         soundOn: 'Sound On',
         soundOff: 'Sound Off',
         titleHeading: 'Save Longgang Trail',
-        titleDesc: 'Welcome to Longgang Trail! Local wildlife needs your help—become a forest fairy and protect their home.',
+        titleDesc: 'Welcome to Longgang Trail! Local wildlife needs your help.<br>Become a forest fairy, and protect their home!',
         langHint: 'Switch language at the top right · 右上角可選擇中英文',
         btnStart: 'Start',
         mapHeading: 'Trail Map',
@@ -616,19 +604,19 @@
         backMap: 'Back to Map',
         nextToQuiz: 'Next →',
         quizRetry: 'Try Again',
+        quizNextQ: 'Next Question →',
         quizDone: 'Claim Badge & Return →',
         quizCorrectPrefix: 'Correct! ',
         quizWrong: 'Not quite—try thinking about it again!',
         endingCertTag: 'Longgang Trail Guardian Certificate',
         endingTitle: 'Longgang Trail Wildlife Is Alive Again!',
         endingDesc: 'Thank you for your help! Tonight the trail glows softly again—clear streams, lively frogs, safe reptile crossings, and dancing fireflies.',
-        endingThanks: '27th NTOU FIREFLY Thank you for participating',
+        endingThanks: 'NTOU 27th Ecology Interpretation Group<br>Thank you for participating!',
         btnReplay: '🔄 Play Again',
-        footer: 'Save Longgang Trail | Interactive Mini-Games',
+        footer: 'NTOU 27th Ecology Interpretation Group | Save Longgang Trail',
         savedLabel: 'Saved',
         pendingLabel: 'Pending',
         stageSuffix: 'Stage',
-        quizHeaderSuffix: ' · Intro Quiz',
         mapTipDone: 'Awesome! All wildlife is saved—tap the button to awaken Longgang Trail!',
         mapTipProgress: (n) => `Completed <strong class="text-amber-300">${n}/5</strong> stages. Tap any stage to help our trail friends!`
       }
@@ -646,21 +634,38 @@
           zh: '調整路燈為友善光源，並替手電筒、閃光燈包覆紅色玻璃紙！',
           en: 'Switch the streetlamp to a firefly-friendly light and cover the flashlight & flash with red cellophane!'
         },
-        quiz: {
-          question: {
-            zh: '螢火蟲屬於完全變態昆蟲，牠的一生會經歷哪四個階段？',
-            en: 'Fireflies are holometabolous insects. Which four stages do they go through?'
+        quizzes: [
+          {
+            question: {
+              zh: '螢火蟲屬於完全變態的昆蟲，牠哪個階段會發光？',
+              en: 'Fireflies are holometabolous insects. Which stage can glow?'
+            },
+            options: {
+              zh: ['每個階段', '只有成蟲才會', '幼蟲及成蟲'],
+              en: ['Every stage', 'Only adults', 'Larvae and adults']
+            },
+            answer: 0,
+            explain: {
+              zh: '螢火蟲卵、幼蟲、蛹與成蟲每個階段都可能發光；發光目的包含警戒天敵、求偶與溝通。',
+              en: 'Fireflies can glow across life stages (eggs, larvae, pupae, and adults) for warning predators, courtship, and communication.'
+            }
           },
-          options: {
-            zh: ['卵 → 幼蟲 → 蛹 → 成蟲', '卵 → 若蟲 → 成蟲 → 孢子', '幼蟲 → 蝌蚪 → 蛹 → 成蟲'],
-            en: ['Egg → Larva → Pupa → Adult', 'Egg → Nymph → Adult → Spore', 'Larva → Tadpole → Pupa → Adult']
-          },
-          answer: 0,
-          explain: {
-            zh: '螢火蟲的生活史為卵、幼蟲、蛹與成蟲四個階段，屬於完全變態發育。',
-            en: 'Fireflies develop through egg, larva, pupa, and adult stages—complete metamorphosis.'
+          {
+            question: {
+              zh: '螢火蟲幼蟲吃什麼？',
+              en: 'What do firefly larvae eat?'
+            },
+            options: {
+              zh: ['蝸牛、蛞蝓與蚯蚓等小型軟體或土壤生物', '只吃樹葉與花蜜', '只喝露水'],
+              en: ['Snails, slugs, and earthworms', 'Only leaves and nectar', 'Only dew']
+            },
+            answer: 0,
+            explain: {
+              zh: '螢火蟲幼蟲多為肉食性，常捕食蝸牛、蛞蝓或蚯蚓；長成成蟲後多以露水、花蜜維生，部分種類甚至不進食。',
+              en: 'Larvae mostly eat snails, slugs, and earthworms, while adults often drink dew or nectar (some do not feed at all).'
+            }
           }
-        }
+        ]
       },
       {
         id: 'reptile',
@@ -673,21 +678,38 @@
           zh: '使用十字方向鍵（或鍵盤方向鍵）閃避車流，對準狹窄的安全棲地入口通過！',
           en: 'Use the D-pad (or arrow keys) to dodge traffic and line up with the narrow safe habitat entrance!'
         },
-        quiz: {
-          question: {
-            zh: '下列哪一項是爬蟲類常見的基本特徵？',
-            en: 'Which of the following is a common basic trait of reptiles?'
+        quizzes: [
+          {
+            question: {
+              zh: '下列哪一項是爬蟲類常見的基本特徵？',
+              en: 'Which of the following is a common basic trait of reptiles?'
+            },
+            options: {
+              zh: ['體表多覆蓋角質鱗片或甲殼，且為變溫動物', '幼體靠鰓呼吸、長大後一定會飛', '全身長滿羽毛，能用聲納捕獵'],
+              en: ['Covered mostly in scales or shells, and ectothermic', 'Aquatic gill-breathing larvae that always fly as adults', 'Feathered bodies that hunt with sonar']
+            },
+            answer: 0,
+            explain: {
+              zh: '爬蟲類通常具有角質鱗片或甲殼保護身體，體溫會隨環境變化。',
+              en: 'Reptiles usually have keratin scales or shells and regulate body temperature with their surroundings.'
+            }
           },
-          options: {
-            zh: ['體表多覆蓋角質鱗片或甲殼，且為變溫動物', '幼體靠鰓呼吸、長大後一定會飛', '全身長滿羽毛，能用聲納捕獵'],
-            en: ['Covered mostly in scales or shells, and ectothermic', 'Aquatic gill-breathing larvae that always fly as adults', 'Feathered bodies that hunt with sonar']
-          },
-          answer: 0,
-          explain: {
-            zh: '爬蟲類通常具有角質鱗片或甲殼保護身體，體溫會隨環境變化。',
-            en: 'Reptiles usually have keratin scales or shells and regulate body temperature with their surroundings.'
+          {
+            question: {
+              zh: '台灣低至中海拔山區常見的「斯文豪氏攀蜥」，在遭遇威嚇或進行領地求偶展示時，雄蜥常有哪種經典行為？',
+              en: 'When threatened or displaying territory/courtship, what classic behavior do male Swinhoe’s tree lizards show?'
+            },
+            options: {
+              zh: ['張開帶藍綠色光澤的喉垂，並上下伏地挺身', '斷尾逃逸並讓斷尾在地面持續劇烈跳動', '體色在 1 秒內瞬間變成金黃色', '發出像小鳥一樣清脆的鳴叫聲'],
+              en: ['Expand their bluish-green dewlap and do push-ups', 'Drop their tail to bounce violently on the ground', 'Turn bright gold in 1 second', 'Sing like a bird']
+            },
+            answer: 0,
+            explain: {
+              zh: '雄性斯文豪氏攀蜥會透過擴張喉囊與規律的伏地挺身動作來向對手宣示地盤或吸引雌性。',
+              en: 'Males expand their dewlap and do rhythmic push-ups to defend territory or attract mates.'
+            }
           }
-        }
+        ]
       },
       {
         id: 'frog',
@@ -700,21 +722,38 @@
           zh: '先將 4 個噪音源（含講話聲）靜音，再點擊 3 顆蛙聲鍵合唱！',
           en: 'Mute all 4 noise sources (including talking) first, then tap the 3 frog chorus keys!'
         },
-        quiz: {
-          question: {
-            zh: '關於青蛙的基本介紹，下列哪一項正確？',
-            en: 'Which statement about frogs is accurate?'
+        quizzes: [
+          {
+            question: {
+              zh: '為什麼青蛙需要一直待在潮濕的地方？',
+              en: 'Why do frogs need to stay in moist places?'
+            },
+            options: {
+              zh: ['因為青蛙需要保持皮膚濕潤才能輔助呼吸，太乾燥會導致無法氣體交換而窒息', '因為皮膚乾掉會變成石頭', '因為潮濕的地方才有Wi-Fi'],
+              en: ['Moist skin aids gas exchange; drying out impairs breathing', 'Dry skin turns to stone', 'Only damp spots have shelter']
+            },
+            answer: 0,
+            explain: {
+              zh: '蝌蚪用鰓呼吸；長大變成青蛙後，改用肺和濕潤的皮膚呼吸。',
+              en: 'Tadpoles breathe with gills; adult frogs use both lungs and moist skin.'
+            }
           },
-          options: {
-            zh: ['屬於兩棲類，幼體多在水中生活，成體可用肺與皮膚呼吸', '屬於昆蟲類，有六隻腳與複眼', '一生都住在樹洞裡，完全不需要水'],
-            en: ['Amphibians with aquatic larvae; adults breathe via lungs & skin', 'Insects with six legs and compound eyes', 'Live strictly in tree hollows with no need for water']
-          },
-          answer: 0,
-          explain: {
-            zh: '青蛙是兩棲類動物，從蝌蚪發育為成蛙後，可在水陸兩棲環境活動。',
-            en: 'Frogs are amphibians that metamorphose from tadpoles and live across aquatic and terrestrial habitats.'
+          {
+            question: {
+              zh: '青蛙與蟾蜍相比，下列哪一項敘述最常見？',
+              en: 'Compared with toads, which description of frogs is most accurate?'
+            },
+            options: {
+              zh: ['青蛙皮膚多光滑濕潤、後腿較長擅長跳躍；蟾蜍皮膚較乾燥粗糙、耳後常有毒腺', '青蛙都有硬殼，蟾蜍都有翅膀', '青蛙不會叫，蟾蜍會飛'],
+              en: ['Frogs usually have smoother, moister skin and longer hind legs; toads are drier and bumpier', 'Frogs have shells and toads have wings', 'Frogs cannot call and toads fly']
+            },
+            answer: 0,
+            explain: {
+              zh: '青蛙通常偏好較濕潤的水邊環境、皮膚較光滑；蟾蜍表皮較粗糙、常具耳後腺防禦天敵。',
+              en: 'Frogs often have smoother, moister skin and longer legs, while toads tend to have rougher skin and parotoid glands.'
+            }
           }
-        }
+        ]
       },
       {
         id: 'plant',
@@ -724,24 +763,41 @@
         x: '70%',
         y: '34%',
         shortTip: {
-          zh: '清除溪水中的 5 個垃圾與油污，讓原本翻肚的溪魚活過來！',
-          en: 'Clear all 5 trash & oil items from the stream to revive the dead fish!'
+          zh: '點擊清除溪水中的垃圾和油汙，讓溪流變乾淨！',
+          en: 'Tap to clear trash and oil from the stream to make it clean!'
         },
-        quiz: {
-          question: {
-            zh: '步道旁的綠色植物在森林生態中主要扮演什麼角色？',
-            en: 'What is the main ecological role of green plants along the trail?'
+        quizzes: [
+          {
+            question: {
+              zh: '夏天太陽好大，躲在大樹下會覺得特別涼快，除了樹葉幫忙「撐傘遮陽」外，還有什麼原因？',
+              en: 'Besides shading like an umbrella, why does sitting under a big tree feel cooler in summer?'
+            },
+            options: {
+              zh: ['樹葉會釋放水氣，像天然冷氣一樣幫周圍降溫', '樹幹裡面有裝小電風扇', '樹根會把地底下的冰塊吸上來', '樹皮會吸收所有的冷空氣'],
+              en: ['Leaves release moisture, cooling the air like natural AC', 'There is a mini fan inside the trunk', 'Roots pump ice from underground', 'Bark absorbs all cold air']
+            },
+            answer: 0,
+            explain: {
+              zh: '植物的蒸散作用會釋放水氣並帶走熱量，搭配遮蔭讓樹下更涼爽。',
+              en: 'Transpiration releases moisture and cools the surrounding air alongside shade.'
+            }
           },
-          options: {
-            zh: ['透過光合作用製造養分，並能涵養水源、穩固邊坡', '只負責消耗氧氣，無法提供棲地', '只存在於沙漠，不會出現在溪邊'],
-            en: ['Produce nutrients via photosynthesis, retain water, and stabilize slopes', 'Only consume oxygen and provide no habitat', 'Exist only in deserts, never near streams']
-          },
-          answer: 0,
-          explain: {
-            zh: '植物是生態系的重要生產者，也能保護土壤與水源。',
-            en: 'Plants are key primary producers that also protect soil and watersheds.'
+          {
+            question: {
+              zh: '下大雨的時候，山坡上的大樹如何保護我們不發生土石流？',
+              en: 'During heavy rain, how do hillside trees help prevent landslides?'
+            },
+            options: {
+              zh: ['樹根緊緊抓住泥土，像一張大網子保護山坡', '樹葉把所有雨水都接住不讓它落地', '樹幹像牆壁一樣把泥巴擋住', '樹木會把雨水全部喝光光'],
+              en: ['Roots grip the soil like a net to hold the slope', 'Leaves catch every drop before it hits the ground', 'Trunks block mud like walls', 'Trees drink all the rain']
+            },
+            answer: 0,
+            explain: {
+              zh: '植物根系能抓牢土壤、減緩水流沖刷，降低土石流發生的風險。',
+              en: 'Root systems anchor soil and slow runoff, reducing landslide risk.'
+            }
           }
-        }
+        ]
       },
       {
         id: 'snail',
@@ -754,28 +810,48 @@
           zh: '吹散 3 團農藥毒霧（避開森林裡的干擾物），再把乾淨的有機嫩葉送給蝸牛！',
           en: 'Disperse 3 pesticide clouds (avoid the forest distractors), then feed clean organic leaves to the snail!'
         },
-        quiz: {
-          question: {
-            zh: '關於蝸牛的基本介紹，下列哪一項最貼切？',
-            en: 'Which description best fits snails?'
+        quizzes: [
+          {
+            question: {
+              zh: '關於蝸牛的基本介紹，下列哪一項最貼切？',
+              en: 'Which description best fits snails?'
+            },
+            options: {
+              zh: ['腹足類軟體動物，喜歡潮濕環境，常在落葉層分解有機物', '脊椎動物的一種，體內有硬骨頭與魚鰭', '會靠翅膀在空中長途遷徙'],
+              en: ['Gastropod mollusks that prefer damp habitats and decompose litter', 'Vertebrates with internal bones and fins', 'Migrate long distances through the air with wings']
+            },
+            answer: 0,
+            explain: {
+              zh: '蝸牛屬於軟體動物門腹足綱，偏好潮濕微暗的環境，是森林落葉層的重要分解者。',
+              en: 'Snails are gastropod mollusks that favor moist, shaded environments and help decompose leaf litter.'
+            }
           },
-          options: {
-            zh: ['腹足類軟體動物，喜歡潮濕環境，常在落葉層分解有機物', '脊椎動物的一種，體內有硬骨頭與魚鰭', '會靠翅膀在空中長途遷徙'],
-            en: ['Gastropod mollusks that prefer damp habitats and decompose litter', 'Vertebrates with internal bones and fins', 'Migrate long distances through the air with wings']
-          },
-          answer: 0,
-          explain: {
-            zh: '蝸牛屬於軟體動物門腹足綱，偏好潮濕微暗的環境，是森林落葉層的重要分解者。',
-            en: 'Snails are gastropod mollusks that favor moist, shaded environments and help decompose leaf litter.'
+          {
+            question: {
+              zh: '農藥殘留在草葉上時，對蝸牛與食物鏈有何影響？',
+              en: 'How does pesticide residue on leaves affect snails and the food chain?'
+            },
+            options: {
+              zh: ['可能使蝸牛中毒死亡，並透過捕食累積到其他生物', '會讓蝸牛殼變得更堅硬且無害', '只會影響昆蟲，完全不影響軟體動物'],
+              en: ['Can poison snails and bioaccumulate up the food chain', 'Makes snail shells harder with no harm', 'Affects only insects, not mollusks']
+            },
+            answer: 0,
+            explain: {
+              zh: '農藥會直接傷害蝸牛，也可能沿著食物鏈累積影響鳥類或爬蟲。',
+              en: 'Pesticides harm snails directly and can accumulate in predators like birds or reptiles.'
+            }
           }
-        }
+        ]
       }
     ];
 
     const state = {
       completed: new Set(),
+      rescueDone: false,
       spotDone: false,
+      justCompletedAll: false,
       currentLevelId: null,
+      quizIndex: 0,
       cleanupFn: null
     };
 
@@ -807,7 +883,7 @@
       const t = UI_TEXT[lang];
       updateHeaderTexts();
       document.getElementById('titleHeading').textContent = t.titleHeading;
-      document.getElementById('titleDesc').textContent = t.titleDesc;
+      document.getElementById('titleDesc').innerHTML = t.titleDesc;
       document.getElementById('langHint').textContent = t.langHint;
       document.getElementById('btnStartLabel').textContent = t.btnStart;
       document.getElementById('mapHeading').innerHTML = `<span>🗺️</span> ${t.mapHeading}`;
@@ -817,11 +893,12 @@
       document.getElementById('btnNextQuiz').textContent = t.nextToQuiz;
       document.getElementById('btnBackMapQuiz').textContent = t.backMap;
       document.getElementById('btnQuizRetry').textContent = t.quizRetry;
+      document.getElementById('btnQuizNextQ').textContent = t.quizNextQ;
       document.getElementById('btnQuizDone').textContent = t.quizDone;
       document.getElementById('endingCertTag').textContent = t.endingCertTag;
       document.getElementById('endingTitle').textContent = t.endingTitle;
       document.getElementById('endingDesc').textContent = t.endingDesc;
-      document.getElementById('endingThanks').textContent = t.endingThanks;
+      document.getElementById('endingThanks').innerHTML = t.endingThanks;
       document.getElementById('btnReplay').textContent = t.btnReplay;
       document.getElementById('footerText').textContent = t.footer;
     }
@@ -862,6 +939,12 @@
     }
 
     function backToMap() {
+      if (state.justCompletedAll && !state.rescueDone) {
+        state.justCompletedAll = false;
+        openRescueFlow();
+        return;
+      }
+      state.justCompletedAll = false;
       playTone(440, 0.1, 'sine');
       renderMap();
       switchScreen('screenMap');
@@ -911,26 +994,49 @@
         container.appendChild(node);
       });
 
-      document.getElementById('btnSpot').textContent = (lang === 'zh' ? '🔍 步道大家來找碴' : '🔍 Spot the Difference') + (state.spotDone ? ' ✓' : '');
-
       const allDone = state.completed.size === LEVELS.length;
       const btnEnding = document.getElementById('btnGoEnding');
+      const btnSpot = document.getElementById('btnSpot');
       const tip = document.getElementById('mapFairyTip');
-      document.getElementById('btnSpot').classList.toggle('hidden', !allDone);
-      btnEnding.classList.toggle('hidden', !(allDone && state.spotDone));
-      if (!allDone) tip.innerHTML = t.mapTipProgress(state.completed.size);
-      else if (state.spotDone) tip.innerHTML = t.mapTipDone;
-      else tip.textContent = lang === 'zh' ? '五個徽章到手！最後挑戰「步道大家來找碴」，完成任務吧。' : 'All 5 badges! Finish the last challenge: Spot the Difference.';
+
+      if (!allDone) {
+        btnSpot.classList.add('hidden');
+        btnEnding.classList.add('hidden');
+        tip.innerHTML = t.mapTipProgress(state.completed.size);
+      } else if (!state.rescueDone) {
+        btnSpot.classList.add('hidden');
+        btnEnding.classList.add('hidden');
+        tip.textContent = lang === 'zh'
+          ? '五個徽章集滿了！正在前往救援畫面……'
+          : 'All 5 badges collected! Entering rescue scene...';
+      } else if (!state.spotDone) {
+        btnSpot.classList.remove('hidden');
+        btnSpot.textContent = lang === 'zh' ? '🔍 步道大家來找碴' : '🔍 Spot the Difference';
+        btnSpot.onclick = openSpotGame;
+        btnEnding.classList.add('hidden');
+        tip.textContent = lang === 'zh'
+          ? '小精靈安全逃出來了！最後挑戰「步道大家來找碴」，完成任務吧。'
+          : 'The fairy escaped safely! Finish the last challenge: Spot the Difference.';
+      } else {
+        btnSpot.classList.remove('hidden');
+        btnSpot.textContent = (lang === 'zh' ? '🔍 步道大家來找碴' : '🔍 Spot the Difference') + ' ✓';
+        btnSpot.onclick = openSpotGame;
+        btnEnding.classList.remove('hidden');
+        tip.innerHTML = t.mapTipDone;
+      }
     }
 
     function openLevel(levelId) {
       playTone(523.25, 0.12, 'triangle');
       if (levelId === 'spot') return openSpotGame();
+      if (levelId === 'rescue') return openRescueFlow();
       const lvl = LEVELS.find(l => l.id === levelId);
       if (!lvl) return;
 
       const t = UI_TEXT[lang];
       state.currentLevelId = levelId;
+      state.quizIndex = 0;
+      document.getElementById('levelBackBar').classList.remove('hidden');
       document.getElementById('levelTitle').innerHTML = `<span>${lvl.emoji}</span><span>${lvl.name[lang]} ${t.stageSuffix}</span><span class="text-xs sm:text-sm font-medium px-2.5 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-400/30 text-emerald-200">${lvl.issue[lang]}</span>`;
       document.getElementById('levelDesc').textContent = lvl.shortTip[lang];
 
@@ -948,38 +1054,43 @@
 
     function goToQuiz(levelId) {
       playSuccessChime();
-      renderQuiz(levelId);
+      renderQuiz(levelId, 0);
       switchScreen('screenQuiz');
     }
 
-    function renderQuiz(levelId) {
+    function renderQuiz(levelId, qIdx = 0) {
       const lvl = LEVELS.find(l => l.id === levelId);
       if (!lvl) return;
+
+      const quizList = lvl.quizzes || [];
+      state.quizIndex = Math.max(0, Math.min(quizList.length - 1, qIdx));
+      const q = quizList[state.quizIndex];
 
       const t = UI_TEXT[lang];
       document.getElementById('quizHeader').innerHTML = `
         <span class="text-3xl">${lvl.emoji}</span>
-        <span class="font-black text-emerald-200">${lvl.name[lang]}${t.quizHeaderSuffix}</span>
+        <span class="font-black text-emerald-200">${lvl.name[lang]}</span>
       `;
-      document.getElementById('quizQuestion').textContent = lvl.quiz.question[lang];
+      document.getElementById('quizQuestion').textContent = q.question[lang];
 
       const feedback = document.getElementById('quizFeedback');
       feedback.classList.add('hidden');
       feedback.textContent = '';
 
       document.getElementById('btnQuizRetry').classList.add('hidden');
+      document.getElementById('btnQuizNextQ').classList.add('hidden');
       document.getElementById('btnQuizDone').classList.add('hidden');
 
       const optionsBox = document.getElementById('quizOptions');
       optionsBox.innerHTML = '';
 
-      const labeledOptions = lvl.quiz.options[lang].map((text, idx) => ({
+      const labeledOptions = q.options[lang].map((text, idx) => ({
         text,
-        isCorrect: idx === lvl.quiz.answer
+        isCorrect: idx === q.answer
       }));
       const shuffledOptions = shuffleArray(labeledOptions);
 
-      const labels = ['A', 'B', 'C'];
+      const labels = ['A', 'B', 'C', 'D'];
       shuffledOptions.forEach((opt, idx) => {
         const btn = document.createElement('button');
         btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-slate-900/75 hover:bg-emerald-950/80 border border-emerald-400/25 text-emerald-100 text-sm sm:text-base font-bold flex items-center gap-3 transition cursor-pointer';
@@ -991,11 +1102,20 @@
             btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-emerald-600/40 border-2 border-emerald-300 text-white text-sm sm:text-base font-bold flex items-center gap-3';
             playTone(783.99, 0.2, 'triangle');
             feedback.className = 'rounded-2xl p-4 border mb-5 text-sm leading-relaxed bg-emerald-950/80 border-emerald-300/50 text-emerald-100';
-            feedback.textContent = `${t.quizCorrectPrefix}${lvl.quiz.explain[lang]}`;
+            feedback.textContent = `${t.quizCorrectPrefix}${q.explain[lang]}`;
             feedback.classList.remove('hidden');
-            state.completed.add(levelId);
-            updateProgressUI();
-            document.getElementById('btnQuizDone').classList.remove('hidden');
+
+            if (state.quizIndex < quizList.length - 1) {
+              document.getElementById('btnQuizNextQ').classList.remove('hidden');
+            } else {
+              const wasComplete = state.completed.size === LEVELS.length;
+              state.completed.add(levelId);
+              updateProgressUI();
+              if (!wasComplete && state.completed.size === LEVELS.length && !state.rescueDone) {
+                state.justCompletedAll = true;
+              }
+              document.getElementById('btnQuizDone').classList.remove('hidden');
+            }
           } else {
             btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-rose-900/50 border-2 border-rose-400 text-rose-100 text-sm sm:text-base font-bold flex items-center gap-3';
             playTone(210, 0.22, 'sawtooth');
@@ -1108,6 +1228,222 @@
       });
     }
 
+    function openRescueFlow() {
+      const zh = lang === 'zh';
+      state.currentLevelId = 'rescue';
+      switchScreen('screenLevel');
+      document.getElementById('levelBackBar').classList.add('hidden');
+      playTone(220, 0.2, 'sawtooth');
+
+      document.getElementById('levelTitle').textContent = zh ? '⚠️ 危機！' : '⚠️ Danger!';
+      document.getElementById('levelDesc').textContent = '';
+
+      const arena = document.getElementById('levelArena');
+      arena.style.background = 'linear-gradient(180deg, #2a0e18 0%, #111827 65%, #071915 100%)';
+
+      const scenes = [
+        {
+          icon: '🧍‍♂️  🧚',
+          title: zh ? '被人類抓走了！' : 'Captured by a human!',
+          text: zh
+            ? '「哇！好可愛的小精靈！」像是惡魔的生物把你帶離原本熟悉的家園<br>······'
+            : '"Whoa, what a cute fairy!" A monster-like human took you away from your familiar home<br>······'
+        },
+        {
+          icon: '✨🦎🐸🌿🐌',
+          title: zh ? '五位動植物好朋友趕來救援！' : 'All 5 wildlife friends rushed to help!',
+          text: zh
+            ? '大家一起合作干擾人類，終於讓小精靈逃離人類。不過，<br>······怎麼回家啊？'
+            : 'Working together, they distracted the human so you could escape. Still,<br>······how do we get home?'
+        }
+      ];
+
+      let step = 0;
+
+      function renderStory() {
+        const s = scenes[step];
+        arena.innerHTML = `
+          <div class="w-full h-[420px] sm:h-[480px] p-6 flex flex-col items-center justify-center text-center gap-4 relative overflow-hidden">
+            <div class="text-5xl sm:text-6xl tracking-widest ${step === 0 ? 'shake-mini' : 'float-slow'}">${s.icon}</div>
+            <h3 class="text-xl sm:text-2xl font-black text-amber-200">${s.title}</h3>
+            <p class="max-w-lg text-sm sm:text-base text-emerald-100/90 leading-relaxed">${s.text}</p>
+            <button id="btnRescueNext" class="btn-magic mt-2 px-7 py-3 rounded-2xl text-sm sm:text-base cursor-pointer">
+              ${step === 0 ? (zh ? '呼叫好朋友幫忙 →' : 'Call friends for help →') : (zh ? '帶領大家離開危險的地方' : 'Lead everyone out of danger')}
+            </button>
+          </div>
+        `;
+        arena.querySelector('#btnRescueNext').onclick = () => {
+          playTone(step === 0 ? 523.25 : 659.25, 0.14, 'triangle');
+          if (step === 0) {
+            step = 1;
+            renderStory();
+          } else {
+            setupEscapeRunner(arena);
+          }
+        };
+      }
+
+      renderStory();
+    }
+
+    function setupEscapeRunner(arena) {
+      const zh = lang === 'zh';
+      document.getElementById('levelTitle').textContent = zh ? '逃離危險' : 'Escape Danger';
+      document.getElementById('levelDesc').textContent = zh
+        ? '用鍵盤 ↑↓（或下方按鈕）上下移動小精靈，閃避干擾物回到大自然！'
+        : 'Use ↑/↓ keys (or buttons below) to dodge hazards and return to nature!';
+
+      const lanes = [22, 50, 78];
+      const obstaclePool = ['🥤', '☠️', '🔦', '🚗', '📢'];
+      let playerLane = 1;
+      let progress = 0;
+      let speed = 0.72;
+      let obstacles = [];
+      let spawnTimer = 0;
+      let hitCooldown = 0;
+      let finished = false;
+      let rafId = null;
+      let lastTime = 0;
+
+      arena.style.background = 'linear-gradient(180deg, #07131a 0%, #0d2b24 100%)';
+      arena.innerHTML = `
+        <div class="relative w-full h-[420px] sm:h-[480px] flex flex-col justify-between overflow-hidden">
+          <div class="p-3 flex items-center justify-between gap-2 text-xs font-bold z-20 bg-slate-950/60 border-b border-emerald-400/20">
+            <span id="runMsg" class="text-amber-200">${zh ? '避開干擾物，撐到 100% 就能回家！' : 'Dodge hazards until 100% to get home!'}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="w-24 sm:w-32 h-2.5 rounded-full bg-slate-800 overflow-hidden border border-emerald-400/30">
+                <div id="runBar" class="h-full bg-gradient-to-r from-amber-300 to-emerald-400 transition-all duration-100" style="width: 0%;"></div>
+              </div>
+              <span id="runPct" class="text-emerald-200 w-10 text-right">0%</span>
+            </div>
+          </div>
+
+          <div id="runField" class="relative flex-1 overflow-hidden">
+            <div class="absolute inset-x-0 top-[36%] border-t border-dashed border-emerald-400/20"></div>
+            <div class="absolute inset-x-0 top-[64%] border-t border-dashed border-emerald-400/20"></div>
+            <div id="runObstacles" class="absolute inset-0"></div>
+            <div id="runPlayer" class="absolute -translate-x-1/2 -translate-y-1/2 text-4xl sm:text-5xl transition-all duration-120 z-10 glow-pulse" style="left: 16%; top: 50%;">🧚</div>
+          </div>
+
+          <div class="p-2.5 bg-slate-950/80 border-t border-emerald-400/20 flex items-center justify-center gap-4 z-20">
+            <button id="btnRunUp" class="dpad-btn w-20" aria-label="往上">▲ ${zh ? '上' : 'UP'}</button>
+            <button id="btnRunDown" class="dpad-btn w-20" aria-label="往下">▼ ${zh ? '下' : 'DOWN'}</button>
+          </div>
+        </div>
+      `;
+
+      const playerEl = arena.querySelector('#runPlayer');
+      const obsLayer = arena.querySelector('#runObstacles');
+      const barEl = arena.querySelector('#runBar');
+      const pctEl = arena.querySelector('#runPct');
+      const msgEl = arena.querySelector('#runMsg');
+
+      function movePlayer(delta) {
+        if (finished) return;
+        const next = Math.max(0, Math.min(2, playerLane + delta));
+        if (next !== playerLane) {
+          playerLane = next;
+          playerEl.style.top = lanes[playerLane] + '%';
+          playTone(delta < 0 ? 520 : 410, 0.06, 'sine');
+        }
+      }
+
+      arena.querySelector('#btnRunUp').onclick = () => movePlayer(-1);
+      arena.querySelector('#btnRunDown').onclick = () => movePlayer(1);
+
+      const onKey = (e) => {
+        if (state.currentLevelId !== 'rescue') return;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); movePlayer(-1); }
+        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); movePlayer(1); }
+      };
+      window.addEventListener('keydown', onKey);
+
+      function spawnObstacle() {
+        const lane = Math.floor(Math.random() * 3);
+        const icon = obstaclePool[Math.floor(Math.random() * obstaclePool.length)];
+        const el = document.createElement('div');
+        el.className = 'absolute -translate-x-1/2 -translate-y-1/2 text-3xl sm:text-4xl select-none';
+        el.style.left = '106%';
+        el.style.top = lanes[lane] + '%';
+        el.textContent = icon;
+        obsLayer.appendChild(el);
+        obstacles.push({ lane, x: 106, el });
+      }
+
+      function tick(now) {
+        if (finished) return;
+        if (!lastTime) lastTime = now;
+        const dt = Math.min((now - lastTime) / 16.67, 2);
+        lastTime = now;
+
+        progress = Math.min(100, progress + 0.1 * dt);
+        barEl.style.width = progress.toFixed(0) + '%';
+        pctEl.textContent = progress.toFixed(0) + '%';
+
+        if (hitCooldown > 0) hitCooldown -= dt;
+        spawnTimer += dt;
+        const spawnEvery = Math.max(46, 78 - progress * 0.25);
+        if (spawnTimer >= spawnEvery) {
+          spawnTimer = 0;
+          spawnObstacle();
+        }
+
+        const currentSpeed = speed + progress * 0.004;
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.x -= currentSpeed * dt;
+          o.el.style.left = o.x + '%';
+
+          if (hitCooldown <= 0 && o.lane === playerLane && Math.abs(o.x - 16) < 7) {
+            hitCooldown = 36;
+            progress = Math.max(0, progress - 12);
+            playTone(170, 0.22, 'sawtooth');
+            playerEl.classList.add('shake-mini');
+            msgEl.textContent = zh ? '唉呀！撞到干擾物，進度倒退一點！' : 'Ouch! Hit a hazard—lost some progress!';
+            setTimeout(() => playerEl.classList.remove('shake-mini'), 300);
+          }
+
+          if (o.x < -10) {
+            o.el.remove();
+            obstacles.splice(i, 1);
+          }
+        }
+
+        if (progress >= 100) {
+          finished = true;
+          state.rescueDone = true;
+          playSuccessChime();
+          obsLayer.innerHTML = '';
+          msgEl.textContent = zh ? '安全回到大自然了！' : 'Back in nature safely!';
+          arena.querySelector('#runField').insertAdjacentHTML('beforeend', `
+            <div class="absolute inset-0 bg-emerald-950/90 flex flex-col items-center justify-center gap-4 z-20 p-4 text-center">
+              <div class="flex flex-col gap-2 text-3xl sm:text-4xl tracking-widest">
+                <div>🌳 🌳 🌳</div>
+                <div>🌸 🌸 🌸</div>
+                <div>💧 💧 💧</div>
+              </div>
+              <p class="text-base sm:text-xl font-black text-amber-200">
+                ${zh ? '不要捕捉！' : 'Do not capture!'}
+              </p>
+              <button id="btnRunDone" class="btn-magic px-7 py-2.5 rounded-xl text-sm cursor-pointer">${zh ? '返回地圖' : 'Back to Map'}</button>
+            </div>
+          `);
+          arena.querySelector('#btnRunDone').onclick = backToMap;
+          return;
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+
+      state.cleanupFn = () => {
+        finished = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener('keydown', onKey);
+      };
+    }
+
     const SPOTS = [
       { x: 70, y: 190,
         before: '',
@@ -1147,6 +1483,7 @@
       const zh = lang === 'zh';
       state.currentLevelId = 'spot';
       switchScreen('screenLevel');
+      document.getElementById('levelBackBar').classList.remove('hidden');
       playTone(523.25, 0.12, 'triangle');
       document.getElementById('levelTitle').textContent = zh ? '🔍 步道大家來找碴' : '🔍 Spot the Difference';
       document.getElementById('levelDesc').textContent = zh ? '比較兩張圖，在下圖點出 5 處破壞步道的地方。' : 'Compare the pictures. Tap 5 kinds of harm in the lower one.';
@@ -1303,8 +1640,7 @@
       const labels = lang === 'zh'
         ? {
             guide: '用方向鍵閃避車流，對準上方狹窄的安全棲地入口通過！',
-            counter: (n) => `已護送：${n}/2`,
-            habitat: '🌲 安全棲地',
+            habitat: '安全棲地',
             blocked: '棲地入口只有中間這段！左右移動對準後再往上～',
             hit: '差點被車撞到！退回底線再試一次～',
             safe: '安全回家！✨',
@@ -1312,8 +1648,7 @@
           }
         : {
             guide: 'Dodge traffic and line up with the narrow safe habitat entrance!',
-            counter: (n) => `Escorted: ${n}/2`,
-            habitat: '🌲 Safe Habitat',
+            habitat: 'Safe Habitat',
             blocked: 'Only the center opening leads into the habitat!',
             hit: 'Too close to traffic! Back to the start line.',
             safe: 'Home safe! ✨',
@@ -1327,7 +1662,6 @@
             <span class="px-3 py-1 rounded-full bg-slate-950/75 border border-emerald-400/30 text-emerald-100">
               ${labels.guide}
             </span>
-            <span id="repCounter" class="px-3 py-1 rounded-full bg-amber-300/90 text-slate-900 shrink-0">${labels.counter(0)}</span>
           </div>
 
           <div id="repRoadArea" class="relative flex-1 overflow-hidden">
@@ -1369,7 +1703,6 @@
       const carEl = arena.querySelector('#carSprite');
       const repEl = arena.querySelector('#reptileSprite');
       const msgEl = arena.querySelector('#repMsg');
-      const counterEl = arena.querySelector('#repCounter');
       const btnCross = arena.querySelector('#btnCross');
       const btnLeft = arena.querySelector('#btnRepLeft');
       const btnRight = arena.querySelector('#btnRepRight');
@@ -1438,7 +1771,6 @@
           isBusy = true;
           rescued++;
           playTone(659.25, 0.16, 'triangle');
-          counterEl.textContent = labels.counter(rescued);
           msgEl.textContent = labels.safe;
           msgEl.className = 'absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-lg text-emerald-300 drop-shadow';
 
@@ -1612,7 +1944,7 @@
           if (noiseLeft > 0 || done) return;
           done = true;
           sangCount++;
-          playFrogCroak(Number(fb.dataset.frog));
+          playFrogCroak();
           fb.disabled = true;
           fb.className = 'frog-chorus-btn px-3 py-3.5 rounded-2xl bg-amber-300 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5';
           fb.innerHTML = `<span class="text-xl">🐸</span><span>${labels.sang}</span>`;
@@ -1635,16 +1967,16 @@
 
       const labels = lang === 'zh'
         ? {
-            prompt: '點擊清除溪水中的 5 個垃圾與油污，讓溪魚活過來！',
+            prompt: '點擊清除溪水中的垃圾和油汙，讓溪流變乾淨！',
             remain: (n) => `剩餘污染：${n}`,
-            done: '溪水清澈、溪魚活過來了！💧',
-            distractor: '先清完溪水垃圾，溪魚就會慢慢活過來！'
+            done: '溪流變乾淨了！💧',
+            distractor: '先清完溪水垃圾和油汙，溪流就會變乾淨！'
           }
         : {
-            prompt: 'Tap 5 trash & oil items to revive the river fish!',
+            prompt: 'Tap to clear trash and oil to make the stream clean!',
             remain: (n) => `Pollutants left: ${n}`,
-            done: 'Water is clear & fish revived! 💧',
-            distractor: 'Clear the trash first so the fish can recover!'
+            done: 'Stream is clean! 💧',
+            distractor: 'Clear the trash and oil first to clean the stream!'
           };
 
       arena.style.background = 'linear-gradient(180deg, #1b2e26 0%, #3b3722 45%, #2e3429 100%)';
@@ -1887,7 +2219,10 @@
 
     function resetGame() {
       state.completed.clear();
+      state.rescueDone = false;
       state.spotDone = false;
+      state.justCompletedAll = false;
+      state.quizIndex = 0;
       updateProgressUI();
       playTone(523.25, 0.12, 'triangle');
       switchScreen('screenTitle');
