@@ -345,8 +345,6 @@
             <path d="M-20 368 Q180 342 320 380 T650 355 T820 375 L820 430 L-20 430 Z" fill="#0c627a" opacity="0.4" />
             <path d="M 88 310 C 175 265, 195 145, 248 138 C 325 128, 345 282, 408 276 C 482 270, 505 142, 560 142 C 630 142, 650 112, 712 108"
               fill="none" stroke="rgba(167, 243, 208, 0.25)" stroke-width="26" stroke-linecap="round" />
-            <path d="M 88 310 C 175 265, 195 145, 248 138 C 325 128, 345 282, 408 276 C 482 270, 505 142, 560 142 C 630 142, 650 112, 712 108"
-              fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round" opacity="0.65" />
             <text x="32" y="100" font-size="34" opacity="0.35">🌿</text>
             <text x="720" y="310" font-size="38" opacity="0.35">🌿</text>
             <text x="410" y="75" font-size="28" opacity="0.3">🌙</text>
@@ -464,6 +462,9 @@
             </div>
           </div>
 
+          <p id="endingThanks" class="text-sm sm:text-base font-bold text-amber-200 mb-3">
+            第 27 屆 生態解說群 感謝您的參與
+          </p>
           <button id="btnReplay" onclick="resetGame()" class="btn-magic px-7 py-3 rounded-2xl text-sm sm:text-base cursor-pointer">
             🔄 再玩一次
           </button>
@@ -589,6 +590,7 @@
         endingCertTag: '龍崗步道守護者榮譽證書',
         endingTitle: '龍崗步道的動植物們活過來了！',
         endingDesc: '謝謝你的努力！今晚的龍崗步道恢復了溫柔的微光，溪水清澈、蛙鳴起伏、爬蟲安心通行，螢火蟲也在空中自在飛舞。',
+        endingThanks: '第 27 屆 生態解說群 感謝您的參與',
         btnReplay: '🔄 再玩一次',
         footer: '拯救龍崗步道｜闖關互動小遊戲',
         savedLabel: '已拯救',
@@ -620,6 +622,7 @@
         endingCertTag: 'Longgang Trail Guardian Certificate',
         endingTitle: 'Longgang Trail Wildlife Is Alive Again!',
         endingDesc: 'Thank you for your help! Tonight the trail glows softly again—clear streams, lively frogs, safe reptile crossings, and dancing fireflies.',
+        endingThanks: '27th NTOU FIREFLY Thank you for participating',
         btnReplay: '🔄 Play Again',
         footer: 'Save Longgang Trail | Interactive Mini-Games',
         savedLabel: 'Saved',
@@ -818,6 +821,7 @@
       document.getElementById('endingCertTag').textContent = t.endingCertTag;
       document.getElementById('endingTitle').textContent = t.endingTitle;
       document.getElementById('endingDesc').textContent = t.endingDesc;
+      document.getElementById('endingThanks').textContent = t.endingThanks;
       document.getElementById('btnReplay').textContent = t.btnReplay;
       document.getElementById('footerText').textContent = t.footer;
     }
@@ -1134,7 +1138,7 @@
         <path d="M0 145Q100 120 200 150T360 135V220H0Z" fill="#1d6b47"/>
         <path d="M130 220Q150 165 175 140T160 95" fill="none" stroke="#b08d57" stroke-width="22"/>
         <path d="M225 220Q245 170 360 165V220Z" fill="#0e7490"/>
-        <text x="20" y="125" font-size="34">🌳</text><text x="240" y="115" font-size="30">🌲</text>
+        <text x="20" y="125" font-size="34">🌳</text><text x="240" y="115" font-size="30">🌳</text>
         <text x="35" y="160" font-size="18">🐸</text><ellipse cx="255" cy="162" rx="11" ry="5" fill="#475569"/>
         ${SPOTS.map(p => changed ? p.after : p.before).join('')}`;
     }
