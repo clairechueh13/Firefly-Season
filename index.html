@@ -24,15 +24,18 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
-    body {
+    html, body {
       font-family: 'Noto Sans TC', sans-serif;
       background: radial-gradient(circle at 50% 20%, #13382e 0%, #0b1c2c 55%, #050f0d 100%);
       color: #f0fdf4;
       margin: 0;
       min-height: 100vh;
       overflow-x: hidden;
+      touch-action: manipulation;
     }
 
     .ambient-layer {
@@ -145,6 +148,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      touch-action: none;
       transition: transform 0.1s ease, background 0.15s ease;
     }
 
@@ -214,6 +218,7 @@
       overflow: hidden;
       border: 1px solid rgba(167, 243, 208, 0.25);
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+      touch-action: manipulation;
     }
 
     @media (min-width: 640px) {
@@ -222,8 +227,12 @@
       }
     }
 
-    .screen { display: none; opacity: 0; transition: opacity 0.35s ease; }
+    .screen { display: none; opacity: 0; transition: opacity 0.35s ease; touch-action: manipulation; }
     .screen.active { display: block; opacity: 1; }
+
+    .no-zoom-zone {
+      touch-action: none;
+    }
 
     .sound-ring {
       position: absolute;
@@ -888,10 +897,18 @@
       rescueDone: false,
       spotDone: false,
       justCompletedAll: false,
+      rescueTimer: null,
       currentLevelId: null,
       quizIndex: 0,
       cleanupFn: null
     };
+
+    function clearRescueTimer() {
+      if (state.rescueTimer) {
+        clearTimeout(state.rescueTimer);
+        state.rescueTimer = null;
+      }
+    }
 
     function hideNextToQuizButton() {
       const bar = document.getElementById('nextQuizBar');
@@ -959,6 +976,7 @@
     }
 
     function switchScreen(screenId) {
+      clearRescueTimer();
       if (state.cleanupFn) {
         state.cleanupFn();
         state.cleanupFn = null;
@@ -977,15 +995,23 @@
     }
 
     function backToMap() {
-      if (state.justCompletedAll && !state.rescueDone) {
-        state.justCompletedAll = false;
-        openRescueFlow();
-        return;
-      }
+      const shouldAmbush = state.justCompletedAll && state.completed.size === LEVELS.length && !state.rescueDone;
       state.justCompletedAll = false;
       playTone(440, 0.1, 'sine');
       renderMap();
       switchScreen('screenMap');
+
+      if (shouldAmbush) {
+        document.getElementById('mapFairyTip').textContent = lang === 'zh'
+          ? '等等……突然有人靠近小精靈！'
+          : 'Wait... someone is approaching the fairy!';
+        state.rescueTimer = setTimeout(() => {
+          state.rescueTimer = null;
+          if (!state.rescueDone && document.getElementById('screenMap')?.classList.contains('active')) {
+            openRescueFlow();
+          }
+        }, 1000);
+      }
     }
 
     function updateProgressUI() {
@@ -1045,8 +1071,8 @@
         btnSpot.classList.add('hidden');
         btnEnding.classList.add('hidden');
         tip.textContent = lang === 'zh'
-          ? '五個徽章集滿了！正在前往救援畫面……'
-          : 'All 5 badges collected! Entering rescue scene...';
+          ? '五個徽章集滿了！等等……突然有人靠近小精靈！'
+          : 'All 5 badges collected! Wait... someone is approaching the fairy!';
       } else if (!state.spotDone) {
         btnSpot.classList.remove('hidden');
         btnSpot.textContent = lang === 'zh' ? '🔍 步道大家來找碴' : '🔍 Spot the Difference';
@@ -1345,7 +1371,7 @@
 
       arena.style.background = 'linear-gradient(180deg, #07131a 0%, #0d2b24 100%)';
       arena.innerHTML = `
-        <div class="relative w-full h-[420px] sm:h-[480px] flex flex-col justify-between overflow-hidden">
+        <div class="relative w-full h-[420px] sm:h-[480px] flex flex-col justify-between overflow-hidden no-zoom-zone">
           <div class="p-3 flex items-center justify-between gap-2 text-xs font-bold z-20 bg-slate-950/60 border-b border-emerald-400/20">
             <span id="runMsg" class="text-amber-200">${zh ? '避開干擾物，撐到 100% 就能回家！' : 'Dodge hazards until 100% to get home!'}</span>
             <div class="flex items-center gap-2 shrink-0">
@@ -1356,16 +1382,16 @@
             </div>
           </div>
 
-          <div id="runField" class="relative flex-1 overflow-hidden">
+          <div id="runField" class="relative flex-1 overflow-hidden no-zoom-zone">
             <div class="absolute inset-x-0 top-[36%] border-t border-dashed border-emerald-400/20"></div>
             <div class="absolute inset-x-0 top-[64%] border-t border-dashed border-emerald-400/20"></div>
             <div id="runObstacles" class="absolute inset-0"></div>
             <div id="runPlayer" class="absolute -translate-x-1/2 -translate-y-1/2 text-4xl sm:text-5xl transition-all duration-120 z-10 glow-pulse" style="left: 16%; top: 50%;">🧚</div>
           </div>
 
-          <div class="p-2.5 bg-slate-950/80 border-t border-emerald-400/20 flex items-center justify-center gap-4 z-20">
-            <button id="btnRunUp" class="dpad-btn w-20" aria-label="往上">▲ ${zh ? '上' : 'UP'}</button>
-            <button id="btnRunDown" class="dpad-btn w-20" aria-label="往下">▼ ${zh ? '下' : 'DOWN'}</button>
+          <div class="p-2.5 bg-slate-950/80 border-t border-emerald-400/20 flex items-center justify-center gap-4 z-20 no-zoom-zone">
+            <button id="btnRunUp" type="button" class="dpad-btn w-20" aria-label="往上">▲ ${zh ? '上' : 'UP'}</button>
+            <button id="btnRunDown" type="button" class="dpad-btn w-20" aria-label="往下">▼ ${zh ? '下' : 'DOWN'}</button>
           </div>
         </div>
       `;
@@ -1375,6 +1401,8 @@
       const barEl = arena.querySelector('#runBar');
       const pctEl = arena.querySelector('#runPct');
       const msgEl = arena.querySelector('#runMsg');
+      const btnUp = arena.querySelector('#btnRunUp');
+      const btnDown = arena.querySelector('#btnRunDown');
 
       function movePlayer(delta) {
         if (finished) return;
@@ -1386,8 +1414,10 @@
         }
       }
 
-      arena.querySelector('#btnRunUp').onclick = () => movePlayer(-1);
-      arena.querySelector('#btnRunDown').onclick = () => movePlayer(1);
+      const onUpPointerDown = (e) => { e.preventDefault(); movePlayer(-1); };
+      const onDownPointerDown = (e) => { e.preventDefault(); movePlayer(1); };
+      btnUp.addEventListener('pointerdown', onUpPointerDown);
+      btnDown.addEventListener('pointerdown', onDownPointerDown);
 
       const onKey = (e) => {
         if (state.currentLevelId !== 'rescue') return;
@@ -1478,6 +1508,8 @@
       state.cleanupFn = () => {
         finished = true;
         if (rafId) cancelAnimationFrame(rafId);
+        btnUp.removeEventListener('pointerdown', onUpPointerDown);
+        btnDown.removeEventListener('pointerdown', onDownPointerDown);
         window.removeEventListener('keydown', onKey);
       };
     }
@@ -1702,7 +1734,7 @@
 
       arena.style.background = '#132a20';
       arena.innerHTML = `
-        <div class="relative w-full h-[450px] sm:h-[510px] flex flex-col justify-between">
+        <div class="relative w-full h-[450px] sm:h-[510px] flex flex-col justify-between no-zoom-zone">
           <div class="p-3 flex flex-wrap items-center justify-between z-20 text-xs font-bold gap-2">
             <span class="px-3 py-1 rounded-full bg-slate-950/75 border border-emerald-400/30 text-emerald-100">
               ${labels.guide}
@@ -1730,7 +1762,7 @@
             <div id="repMsg" class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-base sm:text-lg text-amber-200 drop-shadow px-4"></div>
           </div>
 
-          <div class="p-3 bg-slate-950/85 border-t border-emerald-400/20 flex items-center justify-center z-20">
+          <div class="p-3 bg-slate-950/85 border-t border-emerald-400/20 flex items-center justify-center z-20 no-zoom-zone">
             <div id="repJoystickWrap" class="flex items-center gap-4">
               <div id="repJoystickBase" class="joystick-base" role="slider" tabindex="0" aria-label="虛擬搖桿">
                 <div id="repJoystickStick" class="joystick-stick"></div>
@@ -2334,6 +2366,7 @@
     }
 
     function resetGame() {
+      clearRescueTimer();
       state.completed.clear();
       state.rescueDone = false;
       state.spotDone = false;
@@ -2343,6 +2376,16 @@
       playTone(523.25, 0.12, 'triangle');
       switchScreen('screenTitle');
     }
+
+    window.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
 
     window.addEventListener('DOMContentLoaded', () => {
       initAmbientFireflies();
