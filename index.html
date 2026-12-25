@@ -152,6 +152,44 @@
     .dpad-btn:active { transform: scale(0.94); }
     .dpad-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    .joystick-base {
+      position: relative;
+      width: 7.25rem;
+      height: 7.25rem;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.95));
+      border: 2px solid rgba(52, 211, 153, 0.45);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65), 0 0 20px rgba(16, 185, 129, 0.18);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .joystick-base.active {
+      cursor: grabbing;
+      border-color: rgba(253, 224, 71, 0.85);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65), 0 0 24px rgba(253, 224, 71, 0.28);
+    }
+
+    .joystick-stick {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 3.15rem;
+      height: 3.15rem;
+      margin-left: -1.575rem;
+      margin-top: -1.575rem;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #fef08a 0%, #eab308 55%, #a16207 100%);
+      border: 2px solid rgba(254, 249, 195, 0.85);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .joystick-base.active .joystick-stick {
+      transition: none;
+    }
+
     .map-node {
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
       cursor: pointer;
@@ -675,8 +713,8 @@
         x: '31%',
         y: '33%',
         shortTip: {
-          zh: '使用十字方向鍵（或鍵盤方向鍵）閃避車流，對準狹窄的安全棲地入口通過！',
-          en: 'Use the D-pad (or arrow keys) to dodge traffic and line up with the narrow safe habitat entrance!'
+          zh: '拖曳下方虛擬搖桿（或使用鍵盤方向鍵）閃避車流，對準狹窄的安全棲地入口通過！',
+          en: 'Drag the virtual joystick below (or arrow keys) to dodge traffic and line up with the narrow safe habitat entrance!'
         },
         quizzes: [
           {
@@ -1636,28 +1674,35 @@
       let speed = 3.8;
       let rafId = null;
       let lastTime = 0;
+      let joystickPointerId = null;
+      let joyVecX = 0;
+      let joyVecY = 0;
+      let stepCooldown = 0;
+      let levelActive = true;
 
       const labels = lang === 'zh'
         ? {
-            guide: '用方向鍵閃避車流，對準上方狹窄的安全棲地入口通過！',
+            guide: '拖曳虛擬搖桿閃避車流，對準上方狹窄的安全棲地入口通過！',
             habitat: '安全棲地',
-            blocked: '棲地入口只有中間這段！左右移動對準後再往上～',
+            blocked: '棲地入口只有中間這段！用搖桿左右對準後再往上～',
             hit: '差點被車撞到！退回底線再試一次～',
             safe: '安全回家！✨',
-            done: '✓ 蜥蜴與蛇都安全回家了！'
+            done: '✓ 蜥蜴與蛇都安全回家了！',
+            joyHint: '拖曳搖桿移動'
           }
         : {
-            guide: 'Dodge traffic and line up with the narrow safe habitat entrance!',
+            guide: 'Drag the virtual joystick to dodge traffic and line up with the narrow habitat entrance!',
             habitat: 'Safe Habitat',
             blocked: 'Only the center opening leads into the habitat!',
             hit: 'Too close to traffic! Back to the start line.',
             safe: 'Home safe! ✨',
-            done: '✓ Both lizard & snake made it!'
+            done: '✓ Both lizard & snake made it!',
+            joyHint: 'Drag joystick'
           };
 
       arena.style.background = '#132a20';
       arena.innerHTML = `
-        <div class="relative w-full h-[430px] sm:h-[490px] flex flex-col justify-between">
+        <div class="relative w-full h-[450px] sm:h-[510px] flex flex-col justify-between">
           <div class="p-3 flex flex-wrap items-center justify-between z-20 text-xs font-bold gap-2">
             <span class="px-3 py-1 rounded-full bg-slate-950/75 border border-emerald-400/30 text-emerald-100">
               ${labels.guide}
@@ -1685,14 +1730,15 @@
             <div id="repMsg" class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-base sm:text-lg text-amber-200 drop-shadow px-4"></div>
           </div>
 
-          <div class="p-2.5 bg-slate-950/80 border-t border-emerald-400/20 flex items-center justify-center z-20">
-            <div id="repDpad" class="grid grid-cols-3 gap-1.5 items-center justify-items-center">
-              <div></div>
-              <button id="btnCross" class="dpad-btn" aria-label="前進">↑</button>
-              <div></div>
-              <button id="btnRepLeft" class="dpad-btn" aria-label="左">←</button>
-              <button id="btnRepDown" class="dpad-btn" aria-label="後退">↓</button>
-              <button id="btnRepRight" class="dpad-btn" aria-label="右">→</button>
+          <div class="p-3 bg-slate-950/85 border-t border-emerald-400/20 flex items-center justify-center z-20">
+            <div id="repJoystickWrap" class="flex items-center gap-4">
+              <div id="repJoystickBase" class="joystick-base" role="slider" tabindex="0" aria-label="虛擬搖桿">
+                <div id="repJoystickStick" class="joystick-stick"></div>
+              </div>
+              <div class="text-xs text-emerald-200/85 font-bold leading-snug">
+                <div>🕹️ ${labels.joyHint}</div>
+                <div id="repJoyStatus" class="text-amber-300 mt-0.5">0 / ${targetCount}</div>
+              </div>
             </div>
             <span id="repDoneTag" class="hidden px-5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-sm font-black">${labels.done}</span>
           </div>
@@ -1703,11 +1749,10 @@
       const carEl = arena.querySelector('#carSprite');
       const repEl = arena.querySelector('#reptileSprite');
       const msgEl = arena.querySelector('#repMsg');
-      const btnCross = arena.querySelector('#btnCross');
-      const btnLeft = arena.querySelector('#btnRepLeft');
-      const btnRight = arena.querySelector('#btnRepRight');
-      const btnDown = arena.querySelector('#btnRepDown');
-      const dpad = arena.querySelector('#repDpad');
+      const joyBase = arena.querySelector('#repJoystickBase');
+      const joyStick = arena.querySelector('#repJoystickStick');
+      const joyWrap = arena.querySelector('#repJoystickWrap');
+      const joyStatus = arena.querySelector('#repJoyStatus');
       const doneTag = arena.querySelector('#repDoneTag');
       let vehicleIndex = 0;
       let msgTimer = null;
@@ -1731,8 +1776,33 @@
         if (message) showTempMsg(message, 'text-rose-300');
       }
 
+      function resetJoystickVisual() {
+        joyVecX = 0;
+        joyVecY = 0;
+        joystickPointerId = null;
+        joyBase.classList.remove('active');
+        joyStick.style.transform = 'translate3d(0px, 0px, 0px)';
+      }
+
+      function updateJoystickFromClient(clientX, clientY) {
+        const rect = joyBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxRadius = rect.width * 0.34;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxRadius) {
+          dx = (dx / dist) * maxRadius;
+          dy = (dy / dist) * maxRadius;
+        }
+        joyStick.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0px)`;
+        joyVecX = dx / maxRadius;
+        joyVecY = dy / maxRadius;
+      }
+
       function moveReptile(dir) {
-        if (isBusy || rescued >= targetCount) return;
+        if (!levelActive || isBusy || rescued >= targetCount) return;
         if (dir === 'left') {
           laneIdx = Math.max(0, laneIdx - 1);
           playTone(390, 0.06, 'sine');
@@ -1770,14 +1840,16 @@
         if (currentStep >= 3) {
           isBusy = true;
           rescued++;
+          joyStatus.textContent = `${rescued} / ${targetCount}`;
           playTone(659.25, 0.16, 'triangle');
           msgEl.textContent = labels.safe;
           msgEl.className = 'absolute inset-x-0 top-1/2 -translate-y-1/2 text-center pointer-events-none font-black text-lg text-emerald-300 drop-shadow';
 
           if (rescued >= targetCount) {
+            levelActive = false;
+            resetJoystickVisual();
             if (rafId) cancelAnimationFrame(rafId);
-            [btnCross, btnLeft, btnRight, btnDown].forEach(b => { b.disabled = true; });
-            dpad.classList.add('hidden');
+            joyWrap.classList.add('hidden');
             doneTag.classList.remove('hidden');
             showNextToQuizButton('reptile');
           } else {
@@ -1808,6 +1880,7 @@
       }
 
       function tick(now) {
+        if (!levelActive) return;
         if (!lastTime) lastTime = now;
         const dt = Math.min((now - lastTime) / 16.67, 2);
         lastTime = now;
@@ -1826,6 +1899,22 @@
           carEl.style.transform = `translate3d(${carX}px, -50%, 0)`;
         }
 
+        if (stepCooldown > 0) {
+          stepCooldown -= dt;
+        } else if (!isBusy) {
+          const deadzone = 0.42;
+          const absX = Math.abs(joyVecX);
+          const absY = Math.abs(joyVecY);
+          if (absX > deadzone || absY > deadzone) {
+            if (absX >= absY) {
+              moveReptile(joyVecX < 0 ? 'left' : 'right');
+            } else {
+              moveReptile(joyVecY < 0 ? 'up' : 'down');
+            }
+            stepCooldown = 14;
+          }
+        }
+
         const repXPercent = laneXPositions[laneIdx];
         const carCenterPercent = ((carX + carWidth * 0.5) / width) * 100;
         if (!isBusy && currentStep > 0 && currentStep < 3 && Math.abs(carCenterPercent - repXPercent) < 11) {
@@ -1838,13 +1927,34 @@
         rafId = requestAnimationFrame(tick);
       }
 
+      const onJoyPointerDown = (e) => {
+        if (!levelActive || isBusy) return;
+        e.preventDefault();
+        joystickPointerId = e.pointerId;
+        joyBase.setPointerCapture?.(e.pointerId);
+        joyBase.classList.add('active');
+        updateJoystickFromClient(e.clientX, e.clientY);
+        stepCooldown = 0;
+      };
+
+      const onJoyPointerMove = (e) => {
+        if (joystickPointerId !== e.pointerId || !levelActive) return;
+        e.preventDefault();
+        updateJoystickFromClient(e.clientX, e.clientY);
+      };
+
+      const onJoyPointerUp = (e) => {
+        if (joystickPointerId !== e.pointerId) return;
+        resetJoystickVisual();
+      };
+
+      joyBase.addEventListener('pointerdown', onJoyPointerDown);
+      window.addEventListener('pointermove', onJoyPointerMove);
+      window.addEventListener('pointerup', onJoyPointerUp);
+      window.addEventListener('pointercancel', onJoyPointerUp);
+
       respawnCarOffscreen();
       rafId = requestAnimationFrame(tick);
-
-      btnCross.onclick = () => moveReptile('up');
-      btnDown.onclick = () => moveReptile('down');
-      btnLeft.onclick = () => moveReptile('left');
-      btnRight.onclick = () => moveReptile('right');
 
       const onKey = (e) => {
         if (state.currentLevelId !== 'reptile') return;
@@ -1856,8 +1966,14 @@
       window.addEventListener('keydown', onKey);
 
       state.cleanupFn = () => {
+        levelActive = false;
+        resetJoystickVisual();
         if (rafId) cancelAnimationFrame(rafId);
         clearTimeout(msgTimer);
+        joyBase.removeEventListener('pointerdown', onJoyPointerDown);
+        window.removeEventListener('pointermove', onJoyPointerMove);
+        window.removeEventListener('pointerup', onJoyPointerUp);
+        window.removeEventListener('pointercancel', onJoyPointerUp);
         window.removeEventListener('keydown', onKey);
       };
     }
