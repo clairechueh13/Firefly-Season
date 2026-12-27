@@ -94,10 +94,17 @@
       50% { transform: translateY(-4px) rotate(-2deg); }
     }
 
+    @keyframes piecePop {
+      0% { transform: scale(0.86); filter: brightness(1.5) drop-shadow(0 0 16px rgba(253, 224, 71, 0.95)); }
+      60% { transform: scale(1.04); filter: brightness(1.2) drop-shadow(0 0 14px rgba(253, 224, 71, 0.85)); }
+      100% { transform: scale(1); filter: none; }
+    }
+
     .float-slow { animation: floatSlow 3.6s ease-in-out infinite; }
     .glow-pulse { animation: pulseGlow 2.4s ease-in-out infinite; }
     .shake-mini { animation: shakeMini 0.25s ease-in-out 2; }
     .fish-alive { animation: fishSwim 1.8s ease-in-out infinite; }
+    .piece-pop { animation: piecePop 0.65s ease-out; transform-origin: center; transform-box: fill-box; }
 
     .glass-card {
       background: rgba(11, 31, 27, 0.76);
@@ -270,6 +277,23 @@
       75% { opacity: 1; }
       100% { transform: translateY(-220px) scale(1.1); opacity: 0; }
     }
+
+    /* SVG interlocking jigsaw board */
+    .jigsaw-board-svg {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      background: rgba(6, 20, 18, 0.92);
+      border: 2px solid rgba(253, 224, 71, 0.4);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .jigsaw-board-svg.completed {
+      border-color: rgba(253, 224, 71, 0.9);
+      box-shadow: 0 0 36px rgba(253, 224, 71, 0.45);
+    }
   </style>
 </head>
 <body class="relative">
@@ -381,7 +405,7 @@
             <h2 id="mapHeading" class="text-xl sm:text-2xl font-black text-amber-200 flex items-center gap-2">
               <span>🗺️</span> 地圖
             </h2>
-            <p id="mapSub" class="text-xs sm:text-sm text-emerald-200/85">點擊地圖上的關卡，完成小遊戲與問答即可獲得徽章！</p>
+            <p id="mapSub" class="text-xs sm:text-sm text-emerald-200/85">點擊地圖上的關卡，完成小遊戲與問答即可獲得徽章與主視覺拼圖！</p>
           </div>
           <div id="mapBadgeRow" class="flex items-center gap-1.5 bg-slate-900/50 px-3 py-1.5 rounded-full border border-emerald-400/20"></div>
         </div>
@@ -401,17 +425,22 @@
           <div id="mapNodesContainer" class="absolute inset-0"></div>
         </div>
 
-        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-emerald-950/60 border border-emerald-400/20 rounded-2xl px-4 py-3">
-          <div class="flex items-center gap-3">
-            <span class="text-2xl float-slow">🧚</span>
-            <p id="mapFairyTip" class="text-xs sm:text-sm text-emerald-100">
+        <div class="mt-4 flex flex-col items-center justify-center gap-3 bg-emerald-950/60 border border-emerald-400/20 rounded-2xl px-4 py-3.5 text-center">
+          <div class="flex items-center justify-center gap-2.5">
+            <span class="text-2xl float-slow shrink-0">🧚</span>
+            <p id="mapFairyTip" class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
               可以自由選擇順序喔！收集到 5 個生態守護徽章，即可達成拯救任務。
             </p>
           </div>
-          <button id="btnSpot" onclick="openSpotGame()" class="hidden px-4 py-2 rounded-xl bg-emerald-800 border border-amber-300/50 text-amber-100 text-sm font-bold cursor-pointer shrink-0">🔍 步道大家來找碴</button>
-          <button id="btnGoEnding" onclick="showEnding()" class="hidden btn-magic px-5 py-2 rounded-xl text-sm cursor-pointer shrink-0">
-            🎉 完成任務！
-          </button>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap justify-center">
+            <button onclick="openPuzzleModal(null)" class="px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-bold cursor-pointer">
+              🧩 <span id="btnMapPuzzleLabel">拼圖進度</span>
+            </button>
+            <button id="btnSpot" onclick="openSpotGame()" class="hidden px-4 py-2 rounded-xl bg-emerald-800 border border-amber-300/50 text-amber-100 text-sm font-bold cursor-pointer">🔍 步道大家來找碴</button>
+            <button id="btnGoEnding" onclick="showEnding()" class="hidden btn-magic px-5 py-2 rounded-xl text-sm cursor-pointer">
+              🎉 完成任務！
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -461,7 +490,7 @@
           <button id="btnQuizNextQ" onclick="renderQuiz(state.currentLevelId, state.quizIndex + 1)" class="hidden btn-forest px-6 py-2.5 rounded-xl text-sm font-bold cursor-pointer">
             下一題 →
           </button>
-          <button id="btnQuizDone" onclick="backToMap()" class="hidden btn-magic px-6 py-2.5 rounded-xl text-sm cursor-pointer">
+          <button id="btnQuizDone" onclick="claimBadgeAndReturn()" class="hidden btn-magic px-6 py-2.5 rounded-xl text-sm cursor-pointer">
             領取徽章並返回地圖 →
           </button>
         </div>
@@ -483,6 +512,10 @@
           <p id="endingDesc" class="max-w-xl mx-auto text-sm sm:text-base text-emerald-100/95 leading-relaxed mb-6">
             謝謝你的努力！今晚的龍崗步道恢復了溫柔的微光，溪水清澈、蛙鳴起伏、爬蟲安心通行，螢火蟲也在空中自在飛舞。
           </p>
+
+          <div class="max-w-xl mx-auto mb-7">
+            <div id="endingJigsawBoard" class="jigsaw-board-svg"></div>
+          </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 max-w-2xl mx-auto mb-8">
             <div class="rounded-2xl bg-emerald-950/75 border border-amber-300/40 p-3">
@@ -527,7 +560,78 @@
     </footer>
   </div>
 
+  <!-- 拼圖獎勵彈窗 -->
+  <div id="puzzleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-xl rounded-3xl p-5 sm:p-7 border border-amber-300/45 relative text-center">
+      <h3 id="puzzleModalTitle" class="text-2xl sm:text-3xl font-black text-amber-200 mb-4 flex items-center justify-center gap-2">
+        <span>🧩</span><span>獲得拼圖</span>
+      </h3>
+
+      <div id="puzzleModalBoard" class="jigsaw-board-svg mb-5"></div>
+
+      <div class="flex justify-center">
+        <button id="btnClosePuzzleModal" onclick="closePuzzleModal()" class="btn-magic px-7 py-2.5 rounded-xl text-sm cursor-pointer">
+          繼續 →
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // 活動主視覺圖片來源（優先使用 GitHub 專案相對路徑，失敗時自動嘗試 raw/jsdelivr 備援）
+    const PUZZLE_IMAGE_SOURCES = [
+      './assets/firefly-season-26.jpg',
+      './firefly-season-26.jpg',
+      'https://raw.githubusercontent.com/clairechueh13/Firefly-Season/main/assets/firefly-season-26.jpg',
+      'https://cdn.jsdelivr.net/gh/clairechueh13/Firefly-Season@main/assets/firefly-season-26.jpg'
+    ];
+    let resolvedPuzzleImageUrl = PUZZLE_IMAGE_SOURCES[0];
+
+    function preloadPuzzleImage() {
+      let idx = 0;
+      const probe = new Image();
+      const tryNext = () => {
+        if (idx >= PUZZLE_IMAGE_SOURCES.length) return;
+        const url = PUZZLE_IMAGE_SOURCES[idx++];
+        probe.onload = () => {
+          resolvedPuzzleImageUrl = url;
+          renderJigsawBoard('puzzleModalBoard', state.lastUnlockedPiece);
+          renderJigsawBoard('endingJigsawBoard', null);
+        };
+        probe.onerror = tryNext;
+        probe.src = url;
+      };
+      tryNext();
+    }
+
+    // 3x2 互鎖拼圖 SVG 路徑（viewBox 300 x 200）
+    const PUZZLE_PIECES = [
+      {
+        id: 'firefly',
+        path: 'M 0 0 L 100 0 L 100 38 C 115 38 115 62 100 62 L 100 100 L 62 100 C 62 115 38 115 38 100 L 0 100 Z'
+      },
+      {
+        id: 'reptile',
+        path: 'M 100 0 L 200 0 L 200 38 C 215 38 215 62 200 62 L 200 100 L 162 100 C 162 85 138 85 138 100 L 100 100 L 100 62 C 115 62 115 38 100 38 Z'
+      },
+      {
+        id: 'frog',
+        path: 'M 200 0 L 300 0 L 300 100 L 262 100 C 262 115 238 115 238 100 L 200 100 L 200 62 C 215 62 215 38 200 38 Z'
+      },
+      {
+        id: 'plant',
+        path: 'M 0 100 L 38 100 C 38 115 62 115 62 100 L 100 100 L 100 138 C 85 138 85 162 100 162 L 100 200 L 0 200 Z'
+      },
+      {
+        id: 'snail',
+        path: 'M 100 100 L 138 100 C 138 85 162 85 162 100 L 200 100 L 200 138 C 215 138 215 162 200 162 L 200 200 L 100 200 L 100 162 C 85 162 85 138 100 138 Z'
+      },
+      {
+        id: 'spot',
+        path: 'M 200 100 L 238 100 C 238 115 262 115 262 100 L 300 100 L 300 200 L 200 200 L 200 162 C 215 162 215 138 200 138 Z'
+      }
+    ];
+
     let lang = 'zh';
     let soundEnabled = true;
     let audioCtx = null;
@@ -552,6 +656,7 @@
       document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
       updateStaticTexts();
       renderMap();
+      renderJigsawBoard('endingJigsawBoard', null);
 
       const activeScreen = document.querySelector('.screen.active');
       if (activeScreen && state.currentLevelId) {
@@ -589,9 +694,7 @@
       });
     }
 
-    function playFrogCroak() {
-      // 青蛙關卡已取消蛙聲
-    }
+    function playFrogCroak() {}
 
     function shuffleArray(arr) {
       const copy = arr.slice();
@@ -614,7 +717,8 @@
         langHint: '右上角可選擇中英文 · Switch language at the top right',
         btnStart: '開始',
         mapHeading: '地圖',
-        mapSub: '點擊地圖上的關卡，完成小遊戲與問答即可獲得徽章！',
+        mapSub: '點擊地圖上的關卡，完成小遊戲與問答即可獲得徽章與主視覺拼圖！',
+        btnMapPuzzleLabel: '拼圖進度',
         btnGoEnding: '🎉 完成任務！',
         backMap: '返回地圖',
         nextToQuiz: '下一步 →',
@@ -632,7 +736,7 @@
         savedLabel: '已拯救',
         pendingLabel: '待拯救',
         stageSuffix: '關卡',
-        mapTipDone: '哇！動植物們都得救了！點擊右邊按鈕，一起喚醒龍崗步道！',
+        mapTipDone: '哇！動植物們都得救了！點擊「完成任務！」一起喚醒龍崗步道！',
         mapTipProgress: (n) => `已完成 <strong class="text-amber-300">${n}/5</strong> 個關卡。點擊任一關卡，幫助龍崗步道好朋友！`
       },
       en: {
@@ -646,7 +750,8 @@
         langHint: 'Switch language at the top right · 右上角可選擇中英文',
         btnStart: 'Start',
         mapHeading: 'Trail Map',
-        mapSub: 'Tap any stage on the map to finish the mini-game and quiz for a badge!',
+        mapSub: 'Tap any stage on the map to finish the mini-game & quiz for badges and puzzle pieces!',
+        btnMapPuzzleLabel: 'Puzzle',
         btnGoEnding: '🎉 Complete!',
         backMap: 'Back to Map',
         nextToQuiz: 'Next →',
@@ -664,7 +769,7 @@
         savedLabel: 'Saved',
         pendingLabel: 'Pending',
         stageSuffix: 'Stage',
-        mapTipDone: 'Awesome! All wildlife is saved—tap the button to awaken Longgang Trail!',
+        mapTipDone: 'Awesome! All wildlife is saved—tap "Complete!" to awaken Longgang Trail!',
         mapTipProgress: (n) => `Completed <strong class="text-amber-300">${n}/5</strong> stages. Tap any stage to help our trail friends!`
       }
     };
@@ -894,6 +999,9 @@
 
     const state = {
       completed: new Set(),
+      puzzlePieces: new Set(),
+      lastUnlockedPiece: null,
+      pendingAfterPuzzleModal: null,
       rescueDone: false,
       spotDone: false,
       justCompletedAll: false,
@@ -902,6 +1010,103 @@
       quizIndex: 0,
       cleanupFn: null
     };
+
+    function renderJigsawBoard(containerId, highlightId = null) {
+      const board = document.getElementById(containerId);
+      if (!board) return;
+      const isComplete = state.puzzlePieces.size === PUZZLE_PIECES.length;
+      board.classList.toggle('completed', isComplete);
+
+      const defs = PUZZLE_PIECES.map(p => `
+        <clipPath id="${containerId}-clip-${p.id}">
+          <path d="${p.path}" />
+        </clipPath>
+      `).join('');
+
+      const piecesMarkup = PUZZLE_PIECES.map(p => {
+        const unlocked = state.puzzlePieces.has(p.id);
+        const isNew = highlightId === p.id && unlocked;
+        if (!unlocked) {
+          return `
+            <path d="${p.path}" fill="rgba(15, 47, 39, 0.9)" stroke="rgba(167, 243, 208, 0.35)" stroke-width="1.4" stroke-dasharray="4 3" />
+          `;
+        }
+        return `
+          <g class="${isNew ? 'piece-pop' : ''}">
+            <image
+              href="${resolvedPuzzleImageUrl}"
+              x="0" y="0" width="300" height="200"
+              preserveAspectRatio="xMidYMid slice"
+              clip-path="url(#${containerId}-clip-${p.id})"
+            />
+            ${isComplete ? '' : `<path d="${p.path}" fill="none" stroke="${isNew ? '#fde047' : 'rgba(253, 224, 71, 0.7)'}" stroke-width="${isNew ? '2.5' : '1.4'}" />`}
+          </g>
+        `;
+      }).join('');
+
+      board.innerHTML = `
+        <svg viewBox="0 0 300 200" class="w-full h-full block" role="img" aria-label="Puzzle">
+          <defs>${defs}</defs>
+          <rect x="0" y="0" width="300" height="200" fill="#071915" />
+          ${piecesMarkup}
+        </svg>
+      `;
+    }
+
+    function updatePuzzleUI() {
+      renderJigsawBoard('endingJigsawBoard', null);
+    }
+
+    function openPuzzleModal(unlockedPieceId = null, afterCloseFn = null) {
+      state.lastUnlockedPiece = unlockedPieceId;
+      state.pendingAfterPuzzleModal = afterCloseFn;
+
+      const zh = lang === 'zh';
+      const isComplete = state.puzzlePieces.size === PUZZLE_PIECES.length;
+      const modal = document.getElementById('puzzleModal');
+      const title = document.getElementById('puzzleModalTitle');
+      const closeBtn = document.getElementById('btnClosePuzzleModal');
+
+      if (isComplete) {
+        title.innerHTML = `<span>🎉</span><span>${zh ? '解鎖完整主視覺！' : 'Full Key Visual Unlocked!'}</span>`;
+        closeBtn.textContent = zh ? '繼續 →' : 'Continue →';
+      } else if (unlockedPieceId) {
+        title.innerHTML = `<span>🧩</span><span>${zh ? '獲得拼圖' : 'Puzzle Piece Unlocked'}</span>`;
+        closeBtn.textContent = zh ? '繼續 →' : 'Continue →';
+      } else {
+        title.innerHTML = `<span>🧩</span><span>${zh ? '拼圖進度' : 'Puzzle Progress'}</span>`;
+        closeBtn.textContent = zh ? '關閉' : 'Close';
+      }
+
+      renderJigsawBoard('puzzleModalBoard', unlockedPieceId);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      playSuccessChime();
+    }
+
+    function closePuzzleModal() {
+      const modal = document.getElementById('puzzleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      const nextFn = state.pendingAfterPuzzleModal;
+      state.pendingAfterPuzzleModal = null;
+      state.lastUnlockedPiece = null;
+      if (typeof nextFn === 'function') nextFn();
+    }
+
+    function claimBadgeAndReturn() {
+      const levelId = state.currentLevelId;
+      const isNewPiece = levelId && !state.puzzlePieces.has(levelId);
+      if (levelId) state.puzzlePieces.add(levelId);
+      updatePuzzleUI();
+
+      if (isNewPiece) {
+        openPuzzleModal(levelId, () => backToMap());
+      } else {
+        backToMap();
+      }
+    }
 
     function clearRescueTimer() {
       if (state.rescueTimer) {
@@ -932,6 +1137,7 @@
       document.getElementById('langLabel').textContent = t.langToggle;
       document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
       document.getElementById('soundLabel').textContent = soundEnabled ? t.soundOn : t.soundOff;
+      updatePuzzleUI();
     }
 
     function updateStaticTexts() {
@@ -943,6 +1149,7 @@
       document.getElementById('btnStartLabel').textContent = t.btnStart;
       document.getElementById('mapHeading').innerHTML = `<span>🗺️</span> ${t.mapHeading}`;
       document.getElementById('mapSub').textContent = t.mapSub;
+      document.getElementById('btnMapPuzzleLabel').textContent = t.btnMapPuzzleLabel;
       document.getElementById('btnGoEnding').textContent = t.btnGoEnding;
       document.getElementById('btnBackMapLevel').textContent = t.backMap;
       document.getElementById('btnNextQuiz').textContent = t.nextToQuiz;
@@ -1018,6 +1225,7 @@
       const count = state.completed.size;
       document.getElementById('progressBar').style.width = (count / 5 * 100) + '%';
       document.getElementById('progressText').textContent = `${count}/5`;
+      updatePuzzleUI();
     }
 
     function renderMap() {
@@ -1587,11 +1795,20 @@
         msg.textContent = count();
         if (found.size === SPOTS.length) {
           state.spotDone = true;
+          const isNewPiece = !state.puzzlePieces.has('spot');
+          state.puzzlePieces.add('spot');
+          updatePuzzleUI();
           playSuccessChime();
           msg.textContent = zh ? '全部找到了！你是步道守護者 ✨' : 'All found! You are a trail guardian ✨';
           arena.querySelector('#spotHint').classList.add('hidden');
-          msg.insertAdjacentHTML('afterend', `<button id="spotDoneBtn" class="btn-magic self-center px-6 py-2.5 rounded-xl cursor-pointer">${zh ? '返回地圖' : 'Back to map'}</button>`);
-          arena.querySelector('#spotDoneBtn').onclick = backToMap;
+          msg.insertAdjacentHTML('afterend', `<button id="spotDoneBtn" class="btn-magic self-center px-6 py-2.5 rounded-xl cursor-pointer">${zh ? '領取拼圖並返回地圖' : 'Claim Puzzle & Return'}</button>`);
+          arena.querySelector('#spotDoneBtn').onclick = () => {
+            if (isNewPiece) {
+              openPuzzleModal('spot', () => backToMap());
+            } else {
+              backToMap();
+            }
+          };
         }
       }
 
@@ -2349,6 +2566,7 @@
     function showEnding() {
       playSuccessChime();
       switchScreen('screenEnding');
+      renderJigsawBoard('endingJigsawBoard', null);
       const layer = document.getElementById('celebrationLayer');
       layer.innerHTML = '';
       for (let i = 0; i < 24; i++) {
@@ -2368,6 +2586,9 @@
     function resetGame() {
       clearRescueTimer();
       state.completed.clear();
+      state.puzzlePieces.clear();
+      state.lastUnlockedPiece = null;
+      state.pendingAfterPuzzleModal = null;
       state.rescueDone = false;
       state.spotDone = false;
       state.justCompletedAll = false;
@@ -2391,6 +2612,7 @@
       initAmbientFireflies();
       updateStaticTexts();
       updateProgressUI();
+      preloadPuzzleImage();
     });
   </script>
 </body>
